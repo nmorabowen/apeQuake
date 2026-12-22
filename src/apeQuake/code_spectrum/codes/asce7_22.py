@@ -12,11 +12,12 @@ therefore takes ``SMS`` / ``SM1`` as inputs and applies
   inherited from :class:`~apeQuake.code_spectrum.base.AsceTwoPeriodSpectrum`.
 
 The two-period spectrum is the fallback of 7-22 (the default is the 22-point
-multi-period spectrum, Section 11.4.5.1, which is not implemented here).
+multi-period spectrum, Section 11.4.5.1:
+:class:`~apeQuake.code_spectrum.codes.asce7_22_mprs.ASCE7_22MultiPeriodSpectrum`).
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
 from ..base import AsceTwoPeriodSpectrum, register_code
 
@@ -49,6 +50,17 @@ class ASCE7_22Spectrum(AsceTwoPeriodSpectrum):
     """
 
     code = "ASCE7-22"
+    clauses: ClassVar[dict[str, tuple[str, str, str]]] = {
+        "SMS": ("g", "Site-adjusted MCE_R acceleration, short period", "11.4.3 (USGS geodatabase)"),
+        "SM1": ("g", "Site-adjusted MCE_R acceleration, 1 s", "11.4.3 (USGS geodatabase)"),
+        "SDS": ("g", "2/3 SMS", "11.4.4, Eq. 11.4-1"),
+        "SD1": ("g", "2/3 SM1", "11.4.4, Eq. 11.4-2"),
+        "site_class": ("", "Site class", "11.4.2, Table 20.2-1"),
+        "level": ("", "Design or MCE_R", "11.4.5.2, 11.4.6"),
+        "TL": ("s", "Long-period transition period", "11.4.5.2, Figs. 22-14 to 22-17"),
+        "T0": ("s", "0.2 SD1 / SDS", "11.4.5.2"),
+        "Ts": ("s", "SD1 / SDS", "11.4.5.2"),
+    }
 
     def __init__(
         self, sms: float, sm1: float, tl: float, site_class: str, level: str = "design"
@@ -103,6 +115,7 @@ class ASCE7_22Spectrum(AsceTwoPeriodSpectrum):
             raise ValueError("SDS and SD1 must be > 0")
         obj = cls.__new__(cls)
         obj._set(sds, sd1, tl, str(site_class), level)
+        obj._given = frozenset({"SMS", "SM1", "SDS", "SD1"})
         return obj
 
     def parameters(self) -> dict[str, Any]:

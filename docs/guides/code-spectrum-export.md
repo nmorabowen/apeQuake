@@ -4,13 +4,14 @@ Any code spectrum (NEC-15, ASCE 7-10, 7-16, 7-22 two-period or multi-period)
 can be written in the formats analysis programs read:
 
 ```python
-from apeQuake.code_spectrum import to_etabs, to_sap2000, to_opensees, to_csv
+from apeQuake.code_spectrum import to_etabs, to_sap2000, to_opensees, to_csv, to_json
 
 to_etabs(model, "nec_design.txt", t_max=6.0, units="m/s2")
 to_sap2000(model, "nec_design_sap.txt")
 to_opensees(model, "rs.tcl", tag=1)                            # Tcl
 to_opensees(model, "rs.py", style="python", units="m/s2")      # OpenSeesPy
 to_csv(model, "spectrum.csv")
+to_json(model, "spectrum.json")     # with parameters, clauses and notes
 
 # or through the record composite, by label
 rec.code_spectrum.export("NEC-15", "nec.txt", format="etabs", units="cm/s2")

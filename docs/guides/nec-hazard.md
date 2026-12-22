@@ -120,11 +120,30 @@ z.warnings                              # near-boundary / Tabla 19 disagreement
 NECSpectrum(z=z.z, site_class="D", region=z.region)
 ```
 
+### Look up a town by name
+
+```python
+from apeQuake.nec import find_towns, town
+
+t = town("Guayaquil")                   # ignores case and accents
+t.z, t.zone, t.region                   # 0.40, 'V', 'costa'
+NECSpectrum(z=t.z, site_class="D", region=t.region)
+
+town("Bolívar", province="Carchi")      # the name alone raises: two towns, two Z
+find_towns("san", contains=True)        # every match
+```
+
+`town` raises `AmbiguousTownError` when several rows match, with the rows in
+`candidates`, and `TownNotFoundError` when none does. `region` comes from the
+province. It raises for Santo Domingo de los Tsáchilas and the "zona no delimitada",
+because §3.3.1 does not say which group they belong to. `zone_at` assigns both to
+the Costa (η = 1.80).
+
 ### Where the map and Tabla 19 disagree
 
 NEC asks you to use Tabla 19 for the towns it lists, and the nearest listed
 town when the map is hard to read. The digitized map gives the same Z as
-Tabla 19 for **91 %** of the 544 listed towns we could locate, measured at each
+Tabla 19 for **91 %** of the 514 listed towns we could locate, measured at each
 parish's own coordinates. For **98 %**, the listed Z appears somewhere inside the
 parish. Nearly all the rest fall into two groups:
 

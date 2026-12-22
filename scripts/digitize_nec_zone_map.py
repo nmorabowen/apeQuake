@@ -61,8 +61,9 @@ LAT_TICKS = np.arange(1.0, -5.0, -1.0)              # 1 N .. 4 S
 OUTSIDE = 255
 
 PART1 = "NEC-SE-DS-Peligro-S*smico-parte-1.pdf"
+# The first page of parte-31 repeats the last one of parte-2, so it is skipped.
 TABLE19 = (("NEC-SE-DS-Peligro-S*smico-parte-2.pdf", range(47, 50)),
-           ("NEC-SE-DS-Peligro-S*smico-parte-31.pdf", range(0, 21)))
+           ("NEC-SE-DS-Peligro-S*smico-parte-31.pdf", range(1, 21)))
 
 
 def _pdf(nec_dir: Path, pattern: str) -> Path:

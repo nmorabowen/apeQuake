@@ -29,7 +29,7 @@ single, transparent **`Record`** object and a set of composable processors:
 | Spectrogram | `rec.spectrogram` | Time–frequency power (dB) |
 | Response spectra | `rec.response_spectra` | Newmark SDOF Sd / Sv / Sa, RotD00 / 50 / 100 |
 | Intensity measures | `rec.intensity_measures` | PGA / PGV / PGD, Arias, destructiveness potential, significant duration, Husid |
-| Code spectra | `rec.code_spectrum` | ASCE 7-10 / 7-16 / 7-22 (incl. multi-period and 7-16 vertical), NEC-SE-DS; export to ETABS / SAP2000 / OpenSees |
+| Code spectra | `rec.code_spectrum` | ASCE 7-10 / 7-16 / 7-22 (incl. multi-period and 7-16 vertical), NEC-SE-DS, NCh433; export to ETABS / SAP2000 / OpenSees |
 | Plotting | `rec.plot_record` | Time histories & band-pass comparisons |
 | Seismic design | `apeQuake.design` | Importance factor, SDC, approximate period, ELF base shear and Fx / Vx (ASCE 7, NEC) |
 | Readers | `apeQuake.readers` | PEER AT2, RENAC, plain text; `Record.from_files` |
@@ -56,8 +56,9 @@ baseline time history is never mutated unless you ask.
   potential (Araya–Saragoni), significant duration (D5–75, D5–95, custom) and the
   normalized Husid curve.
 - **Code spectra** — ASCE 7-10, 7-16 (with the §11.9 vertical spectrum), 7-22
-  two-period and multi-period, NEC-SE-DS; scale, reduce, envelope, floor and cap
-  them; export to CSV, ETABS, SAP2000 and OpenSees.
+  two-period and multi-period, NEC-SE-DS, NCh433 (Chile), or your own ordinates;
+  scale, reduce, envelope, floor and cap them; clause citations; export to CSV, JSON,
+  ETABS, SAP2000 and OpenSees.
 - **Seismic design** — importance factor, seismic design category, approximate
   period, ELF base shear with vertical distribution (ASCE 7-10 / 7-16 / 7-22, NEC).
 
@@ -160,9 +161,9 @@ apeQuake/
 │   ├── spectrogram/          # time–frequency spectrograms
 │   ├── response_spectra/     # Newmark Sd / Sv / Sa
 │   ├── intensity_measures/   # PGA/PGV/PGD, Arias, PD, duration, Husid
-│   ├── code_spectrum/        # ASCE 7 / NEC spectra, operations, export
+│   ├── code_spectrum/        # ASCE 7 / NEC / NCh433 spectra, operations, export
 │   ├── design/               # Ie, SDC, ELF (ASCE 7, NEC)
-│   ├── nec/                  # NEC zoning (Tabla 19)
+│   ├── nec/                  # NEC zoning, Tabla 19 towns, hazard curves
 │   ├── hazard/               # IG-EPN hazard of Ecuador
 │   └── plot_record/          # time-history plotting
 ├── tests/                    # pytest suite (Newmark validated vs scipy)

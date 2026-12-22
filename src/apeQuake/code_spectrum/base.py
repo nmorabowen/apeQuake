@@ -77,6 +77,13 @@ class CodeSpectrumModel(ABC):
     #: Canonical name, e.g. ``"NEC-15"``, ``"ASCE7-16"``.
     code: ClassVar[str]
 
+    #: ``(unit, description, clause)`` of each :meth:`parameters` key.
+    clauses: ClassVar[dict[str, tuple[str, str, str]]] = {}
+
+    #: Parameters the user gave (or that follow from given ones) instead of being
+    #: computed by the clause in :attr:`clauses`; :meth:`clause_table` says so.
+    _given: frozenset[str] = frozenset()
+
     @abstractmethod
     def sa(self, T: float | Iterable[float]) -> np.ndarray:
         """Elastic pseudo-acceleration Sa(T) in g; vectorised, ``T >= 0``."""
@@ -88,6 +95,48 @@ class CodeSpectrumModel(ABC):
     def knee_periods(self) -> tuple[float, ...]:
         """Corner periods [s] of the spectrum (``T0``, ``Ts``, ``TL`` ...)."""
         return ()
+
+    def notes(self) -> tuple[str, ...]:
+        """Warnings that must travel with the ordinates (reports and export headers)."""
+        return ()
+
+    # ------------------------------------------------------------------ #
+    # Clause citations
+    # ------------------------------------------------------------------ #
+    def clause_table(self) -> pd.DataFrame:
+        """One row per parameter: ``symbol``, ``value``, ``unit``, ``description``, ``clause``.
+
+        ``clause`` is the section, table or equation of the model's code; it reads
+        ``"given"`` for values entered directly (e.g. from a site-specific study).
+        Parameters without a value (``None`` or NaN) are left out.
+        """
+        rows = []
+        for symbol, value in self.parameters().items():
+            if value is None or (isinstance(value, float) and np.isnan(value)):
+                continue
+            unit, description, clause = self.clauses.get(symbol, ("", "", ""))
+            rows.append((symbol, value, unit, description,
+                         "given" if symbol in self._given else clause))
+        return pd.DataFrame(rows, columns=["symbol", "value", "unit", "description", "clause"])
+
+    def clause_report(self, *, markdown: bool = False) -> str:
+        """:meth:`clause_table` and :meth:`notes` as text or Markdown, for a calculation package."""
+        return self._report(markdown, self.notes())
+
+    def _report(self, markdown: bool, notes: tuple[str, ...]) -> str:
+        rows = [(r.symbol, f"{_format(r.value)} {r.unit}".strip(), r.description, r.clause)
+                for r in self.clause_table().itertuples()]
+        if markdown:
+            lines = [f"### {self.code}", "", "| Symbol | Value | Description | Clause |",
+                     "|---|---|---|---|", *("| " + " | ".join(r) + " |" for r in rows)]
+            lines += [f"\n> **Note:** {n}" for n in notes]
+        else:
+            w = [max((len(r[i]) for r in rows), default=0) for i in range(3)]
+            lines = [self.code, "-" * len(self.code)]
+            lines += ["  ".join([*(c.ljust(k) for c, k in zip(r, w)), r[3]]).rstrip()
+                      for r in rows]
+            lines += [f"NOTE: {n}" for n in notes]
+        return "\n".join(lines)
 
     # ------------------------------------------------------------------ #
     # Derived helpers shared by every code
@@ -249,6 +298,10 @@ class AsceTwoPeriodSpectrum(CodeSpectrumModel):
             )
 
 
+def _format(value: Any) -> str:
+    return f"{value:.6g}" if isinstance(value, float) else str(value)
+
+
 def _positive_factor(name: str, value: float) -> float:
     v = float(value)
     if not (np.isfinite(v) and v > 0.0):
@@ -265,12 +318,25 @@ class DerivedSpectrum(CodeSpectrumModel):
     """
 
     code = "derived"
+    clauses: ClassVar[dict[str, tuple[str, str, str]]] = {
+        "scale_factor": ("", "Factor on every ordinate", ""),
+        "R": ("", "Reduction factor", ""),
+        "Ie": ("", "Importance factor", ""),
+        "phi_p": ("", "Plan irregularity coefficient", ""),
+        "phi_e": ("", "Elevation irregularity coefficient", ""),
+        "floor_ratio": ("", "Floor, as a ratio of the other spectrum", ""),
+        "cap_ratio": ("", "Cap, as a ratio of the other spectrum", ""),
+        "from": ("", "Spectra it was computed from", ""),
+    }
 
     def __init__(self, label: str, fn, parents: tuple[CodeSpectrumModel, ...],
-                 params: dict[str, Any]) -> None:
+                 params: dict[str, Any], *, notes: tuple[str, ...] | None = None) -> None:
         self.code = label  # type: ignore[misc]  (instance label overrides the ClassVar)
         self._fn = fn
         self.parents = tuple(parents)
+        if notes is None:                # by default the parents' warnings still apply
+            notes = tuple(dict.fromkeys(n for p in self.parents for n in p.notes()))
+        self._notes = notes
         self._params = {**params, "from": ", ".join(p.code for p in self.parents)}
 
     def sa(self, T: float | Iterable[float]) -> np.ndarray:
@@ -278,6 +344,18 @@ class DerivedSpectrum(CodeSpectrumModel):
 
     def parameters(self) -> dict[str, Any]:
         return dict(self._params)
+
+    def notes(self) -> tuple[str, ...]:
+        return self._notes
+
+    def clause_report(self, *, markdown: bool = False) -> str:
+        """This operation, then the report of each spectrum it was computed from."""
+        return self._report(markdown, self.notes())
+
+    def _report(self, markdown: bool, notes: tuple[str, ...]) -> str:
+        parts = [super()._report(markdown, notes)]      # the parents' notes are in `notes`
+        parts += [p._report(markdown, ()) for p in self.parents]
+        return "\n\n".join(parts)
 
     def knee_periods(self) -> tuple[float, ...]:
         return tuple(sorted({k for p in self.parents for k in p.knee_periods()}))

@@ -26,8 +26,8 @@ z.to_dict()                                   # JSON-ready (inf -> None)
 
 - `nec/data/nec_zone_map.npz`: `zone` (uint8 class index, 255 = outside), `lon`, `lat` (pixel
   centres), `z_values`. ~1.5 km/px (73.6 px/deg), 476 × 434 crop.
-- `nec/data/nec_table19.csv`: 545 rows (poblacion, parroquia, canton, provincia, z,
-  parish_code, lat, lon); 544 joined to the IG-EPN parish layer (lat/lon = parish point).
+- `nec/data/nec_table19.csv`: 515 rows (poblacion, parroquia, canton, provincia, z,
+  parish_code, lat, lon); 514 joined to the IG-EPN parish layer (lat/lon = parish point).
 - Rebuild: `python scripts/digitize_nec_zone_map.py --nec-dir "<folder with
   NEC-SE-DS-Peligro-Sísmico-parte-*.pdf>"` (local copy:
   `C:\Users\nmora\Dropbox\nmb\Clases\Diseño Sismoresistente NRC 2985\Libros\Codigos`).
@@ -39,6 +39,9 @@ z.to_dict()                                   # JSON-ready (inf -> None)
   saturation < 0.53 else green 0.25, dark green < 150° (0.15). Water / grey city patches / text
   and a 2-px halo around them are unclassified (colour-mixed edges read as yellow, which once
   put Guayaquil at 0.35), filled from the nearest classified pixel, then a 7 × 7 majority filter ×3.
+- `town(name, province=...)` / `find_towns` look Tabla 19 up by name (`nec/towns.py`); names repeat
+  with different Z, so `town` raises `AmbiguousTownError`.
+- parte-31 p.1 repeats parte-2's last page: until 2026-12 the CSV had those 30 rows twice.
 - Tabla 19 parse: column edges from each page's header row (parte-2 p.48 is offset), the PDF
   font maps Ñ -> Ð (also in the IG-EPN admin layer: normalise both), join on (province, canton,
   parish | town).
