@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1615,7 +1615,10 @@ fundamental</strong>; for static analysis and the fundamental mode the plateau r
 T = 0 (appendix 10.1.2). The default draws the full Fig. 3 curve
 (<code>Sa(0) = Z Fa</code>), which is what you want when comparing with a record;
 pass <code>ascending_branch=False</code> for the plateau (<code>Sa(0) = eta Z Fa</code>).
-<code>reduced_sa</code>, used for force-based design, always takes the plateau.</p>
+<code>reduced_sa</code> and <code>reduced</code>, used for force-based design, always take the plateau.
+Exports write the spectrum as built: pass <code>ascending_branch=False</code> for static
+analysis or if the fundamental period can fall below <code>T0</code>. ETABS, SAP2000 and
+OpenSees files state in their header when the branch is included.</p>
 <p>Displacement spectrum (3.3.2, p. 36): <code>Sd = Sa g (T / 2 pi)^2</code> for <code>T &lt;= TL</code>; it is
 held constant beyond <code>TL</code> (Fig. 4), with <code>TL</code> capped at 4 s for classes D and E.</p>
 <p>Vertical component (3.4.2, p. 37): <code>Ev &gt;= 2/3 Eh</code>; the model uses exactly 2/3 of
@@ -1697,7 +1700,7 @@ it is 3.3.1.)</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "toc.follow", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

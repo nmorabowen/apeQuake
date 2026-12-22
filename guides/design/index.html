@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -646,6 +646,17 @@
   
     <nav class="md-nav" aria-label="ASCE 7: equivalent lateral force (Section 12.8)">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#site-classes-d-and-e-in-7-16-section-1148" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Site Classes D and E in 7-16 (Section 11.4.8)
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#asce-7-22-method-1" class="md-nav__link">
@@ -1521,6 +1532,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#site-classes-d-and-e-in-7-16-section-1148" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Site Classes D and E in 7-16 (Section 11.4.8)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#asce-7-22-method-1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1621,13 +1643,14 @@ edition) and 4 (rigid diaphragms, or vertical elements at most 40 ft apart).</p>
 <h2 id="asce-7-equivalent-lateral-force-section-128">ASCE 7: equivalent lateral force (Section 12.8)<a class="headerlink" href="#asce-7-equivalent-lateral-force-section-128" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">r</span> <span class="o">=</span> <span class="n">asce7</span><span class="o">.</span><span class="n">base_shear</span><span class="p">(</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">W</span><span class="o">=</span><span class="mi">50_000</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">sds</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">sds</span><span class="p">,</span> <span class="n">sd1</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">sd1</span><span class="p">,</span> <span class="n">s1</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">s1</span><span class="p">,</span> <span class="n">tl</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">tl</span><span class="p">,</span> <span class="n">risk_category</span><span class="o">=</span><span class="s2">"II"</span><span class="p">,</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">T</span><span class="o">=</span><span class="mf">2.1</span><span class="p">,</span> <span class="n">hn</span><span class="o">=</span><span class="mf">40.0</span><span class="p">,</span> <span class="n">structure_type</span><span class="o">=</span><span class="s2">"steel_moment_frame"</span><span class="p">,</span>     <span class="c1"># T capped at Cu Ta</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">weights</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">heights</span><span class="o">=</span><span class="n">h</span><span class="p">,</span>                                     <span class="c1"># optional Fx, Vx</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">edition</span><span class="o">=</span><span class="s2">"7-16"</span><span class="p">,</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">)</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">r</span><span class="o">.</span><span class="n">V</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">Cs</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">Ta</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">Cu</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">k</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">governing</span>    <span class="c1"># e.g. governing 'cap eq 12.8-3'</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">r</span><span class="o">.</span><span class="n">Fx</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">Vx</span>                                      <span class="c1"># story forces and shears</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">r</span><span class="o">.</span><span class="n">breakdown</span>                                     <span class="c1"># every Cs equation and limit</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">site_class</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">site_class</span><span class="p">,</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">T</span><span class="o">=</span><span class="mf">2.1</span><span class="p">,</span> <span class="n">hn</span><span class="o">=</span><span class="mf">40.0</span><span class="p">,</span> <span class="n">structure_type</span><span class="o">=</span><span class="s2">"steel_moment_frame"</span><span class="p">,</span>     <span class="c1"># T capped at Cu Ta</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">weights</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">heights</span><span class="o">=</span><span class="n">h</span><span class="p">,</span>                                     <span class="c1"># optional Fx, Vx</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">edition</span><span class="o">=</span><span class="s2">"7-16"</span><span class="p">,</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">r</span><span class="o">.</span><span class="n">V</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">Cs</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">Ta</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">Cu</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">k</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">governing</span>    <span class="c1"># e.g. governing 'cap eq 12.8-3'</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">r</span><span class="o">.</span><span class="n">Fx</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">Vx</span>                                      <span class="c1"># story forces and shears</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">r</span><span class="o">.</span><span class="n">breakdown</span>                                     <span class="c1"># every Cs equation and limit</span>
 </span></code></pre></div>
 <ul>
 <li><code>Ta = Ct hn^x</code> (Table 12.8-2), with <code>hn</code> in m (<code>metric=True</code>) or ft.</li>
@@ -1638,6 +1661,44 @@ edition) and 4 (rigid diaphragms, or vertical elements at most 40 ft apart).</p>
 <li><code>k</code> is 1 below 0.5 s, 2 above 2.5 s, and linear between. Pass
   <code>k_interpolate=False</code> to use 2, which the code also allows.</li>
 </ul>
+<h3 id="site-classes-d-and-e-in-7-16-section-1148">Site Classes D and E in 7-16 (Section 11.4.8)<a class="headerlink" href="#site-classes-d-and-e-in-7-16-section-1148" title="Permanent link">&para;</a></h3>
+<p>Section 11.4.8 requires a site-specific hazard analysis for Site Classes D and E
+with <code>S1 ≥ 0.2</code>, unless one of its exceptions is used. Pass <code>site_class</code>, and
+<code>Cs</code> follows them:</p>
+<table>
+<thead>
+<tr>
+<th>Site class, <code>S1 ≥ 0.2</code></th>
+<th><code>Cs</code></th>
+<th><code>breakdown["section_11.4.8"]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D (exception 2)</td>
+<td>Eq. 12.8-2 for <code>T ≤ 1.5 Ts</code>; <strong>1.5 ×</strong> Eq. 12.8-3 or 12.8-4 beyond</td>
+<td><code>"exception_2"</code></td>
+</tr>
+<tr>
+<td>E (exception 3)</td>
+<td>classical, <code>T ≤ Ts</code> only; longer periods raise</td>
+<td><code>"exception_3"</code></td>
+</tr>
+<tr>
+<td><code>"site-specific"</code>, or F</td>
+<td>classical, with your Chapter 21 <code>SDS</code> and <code>SD1</code></td>
+<td><code>"site_specific"</code></td>
+</tr>
+<tr>
+<td>not given</td>
+<td>classical, <strong>not checked</strong>; warns if <code>T &gt; Ts</code></td>
+<td><code>"not_checked"</code></td>
+</tr>
+</tbody>
+</table>
+<p>For Site Class D this raises <code>Cs</code> by up to 50 %. Versions before this check
+ignored it, so review 7-16 base shears computed for Site Class D with
+<code>S1 ≥ 0.2</code> and <code>T &gt; Ts</code>.</p>
 <h3 id="asce-7-22-method-1">ASCE 7-22 Method 1<a class="headerlink" href="#asce-7-22-method-1" title="Permanent link">&para;</a></h3>
 <p>ASCE 7-22 Section 12.8.1.1 adds <strong>Method 1</strong>: <code>Cs = Sa(T) / (R/Ie)</code>, read from
 the multi-period design spectrum. Where <code>T</code> is below the period of the maximum
@@ -1774,7 +1835,7 @@ Pass the result as <code>ta</code>:</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "toc.follow", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
