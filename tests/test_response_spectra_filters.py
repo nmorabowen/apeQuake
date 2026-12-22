@@ -59,3 +59,20 @@ def test_use_filters_false_keeps_raw(dc_offset_record):
     rs_raw = rec.response_spectra.compute_response_spectrum(periods=T, component="X")
 
     assert np.allclose(rs_off["Sd"], rs_raw["Sd"])
+
+
+@pytest.mark.parametrize("parallel", [True, False])
+@pytest.mark.parametrize("bad", [np.nan, np.inf])
+def test_non_finite_samples_raise(parallel, bad):
+    """The fastmath kernel returned a plausible spectrum for a record with NaN."""
+    ag = np.sin(np.arange(500) * 0.05)
+    ag[50] = bad
+    rec = Record(x=ag, y=np.ones(500), dt=0.01)
+    rs = rec.response_spectra
+    with pytest.raises(ValueError, match="index 50"):
+        rs.compute([0.5], parallel=parallel)
+    with pytest.raises(ValueError, match="index 50"):
+        rs.rotd([0.5], parallel=parallel)
+    with pytest.raises(ValueError, match="index 50"):
+        rs.newmark_sdof(0.5, component="X")
+    rs.compute([0.5], components=["Y"], parallel=parallel)      # the clean one still works

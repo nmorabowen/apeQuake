@@ -66,6 +66,15 @@ def _title(model: CodeSpectrumModel) -> str:
     return f"{model.code} elastic spectrum, 5% damping" + (f" ({extras})" if extras else "")
 
 
+def _notes(model: CodeSpectrumModel) -> list[str]:
+    """Header warnings: NEC allows the T < T0 branch only for higher modes."""
+    if getattr(model, "ascending_branch", False):
+        note = ("Includes the NEC ascending branch (T < T0): not for the fundamental mode "
+                "or static analysis (use ascending_branch=False)")
+        return [note]
+    return []
+
+
 def _write(path: str | os.PathLike[str], lines: list[str]) -> Path:
     out = Path(path)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -110,6 +119,7 @@ def to_etabs(
         f"Units: period [s], acceleration [{units}]",
         ", ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}"
                   for k, v in params.items()),
+        *_notes(model),
         "Written by apeQuake",
     ]
     head = [f"Header lines to skip: {len(info) + 1}"] + info
@@ -155,7 +165,8 @@ def to_opensees(
         raise ValueError(f"tag must be a positive integer, got {tag!r}")
     units = normalize_unit(units)
     T, sa = sampled(model, periods, t_max=t_max, n=n, units=units)
-    head = [f"# {_title(model)}", f"# period [s] vs Sa [{units}]; written by apeQuake"]
+    head = [f"# {_title(model)}", f"# period [s] vs Sa [{units}]; written by apeQuake",
+            *(f"# {n}" for n in _notes(model))]
     if style == "tcl":
         t_txt = " ".join(f"{t:.6f}" for t in T)
         s_txt = " ".join(f"{s:.6f}" for s in sa)

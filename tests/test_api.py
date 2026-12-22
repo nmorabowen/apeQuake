@@ -132,6 +132,8 @@ VALID = [
     ("design.elf", {**ELF_ASCE, "edition": "7-22", "t": 1.2, "hn": 30, "stories": STORIES}),
     ("design.elf", {**ELF_ASCE, "edition": "7-10", "t": 0.5, "riskCategory": "III",
                     "applyUpperLimit": False}),
+    ("design.elf", {**ELF_ASCE, "t": 1.2, "siteClass": "D"}),
+    ("design.elf", {**ELF_ASCE, "t": 1.2, "edition": "7-16", "siteClass": "site-specific"}),
     ("design.elf", {**ELF_NEC, "hn": 10.5, "stories": STORIES, "importance": "esencial",
                     "phiP": 0.9, "phiE": 0.9}),
     ("design.elf", {**ELF_NEC, "t": 0.8, "structureType": "hormigon_con_muros"}),
@@ -211,6 +213,8 @@ BAD_ARGS = [
     ("design.elf", {**ELF_ASCE, "t": 1.0, "edition": "7-05"}),
     ("design.elf", {**ELF_ASCE, "t": 1.0, "importance": "esencial"}),       # NEC field
     ("design.elf", {**ELF_ASCE, "t": 1.0, "applyUpperLimit": 1}),
+    ("design.elf", {**ELF_ASCE, "t": 1.0, "siteClass": "CD"}),
+    ("design.elf", {**ELF_ASCE, "t": 1.0, "siteClass": "D", "edition": "7-22"}),
     ("design.elf", {**ELF_ASCE, "t": 1.0, "stories": []}),
     ("design.elf", {**ELF_ASCE, "t": 1.0, "stories": [{"weight": 1}]}),
     ("design.elf", {**ELF_NEC, "t": 1.0, "phiP": 1.2}),
@@ -396,6 +400,16 @@ def test_design_elf_matches_the_library():
     ref = nec.base_shear(NECSpectrum(z=0.4, site_class="D", region="sierra"), W=1000, R=8,
                          I=1.5, phi_p=0.9, hn=10.5)
     assert (r["v"], r["ta"], r["i"]) == (ref.V, ref.Ta, 1.5) and "stories" not in r
+
+
+def test_design_elf_reports_section_11_4_8():
+    plain = _result("design.elf", {**ELF_ASCE, "t": 1.2})
+    d = _result("design.elf", {**ELF_ASCE, "t": 1.2, "siteClass": "D"})
+    assert (plain["section1148"], d["section1148"]) == ("not_checked", "exception_2")
+    assert d["cs"] == pytest.approx(1.5 * plain["cs"])
+    assert "section1148" not in _result("design.elf", {**ELF_ASCE, "t": 1.2, "edition": "7-22"})
+    r = dispatch(req("design.elf", {**ELF_ASCE, "t": 1.2, "siteClass": "E"}))
+    assert r["error"]["code"] == "value_error" and "11.4.8" in r["error"]["message"]
 
 
 def test_design_elf_cites_each_editions_equations():

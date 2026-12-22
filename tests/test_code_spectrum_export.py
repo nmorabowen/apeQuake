@@ -18,6 +18,7 @@ from apeQuake.code_spectrum import (
     to_opensees,
     to_sap2000,
 )
+from apeQuake.code_spectrum.codes import NECSpectrum
 from apeQuake.code_spectrum.export import sampled
 
 ASCE16 = get_model_class("ASCE7-16")(ss=1.5, s1=0.6, site_class="C", tl=8.0)
@@ -113,3 +114,15 @@ def test_composite_export(tmp_path):
         rec.code_spectrum.export("NEC-15", tmp_path / "x", format="xlsx")
     with pytest.raises(KeyError):
         rec.code_spectrum.export("ASCE7-16", tmp_path / "x")
+
+
+@pytest.mark.parametrize("writer", [to_etabs, to_opensees])
+def test_nec_ascending_branch_is_flagged_in_the_header(tmp_path, writer):
+    on = NECSpectrum(z=0.4, site_class="D")
+    off = NECSpectrum(z=0.4, site_class="D", ascending_branch=False)
+    assert "ascending branch" in writer(on, tmp_path / "on.txt").read_text()
+    assert "ascending branch" not in writer(off, tmp_path / "off.txt").read_text()
+    if writer is to_etabs:
+        lines = (tmp_path / "on.txt").read_text().splitlines()
+        n = int(lines[0].split(":")[1])
+        assert float(lines[n].split("\t")[0]) == 0.0        # first data row

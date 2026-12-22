@@ -4,10 +4,12 @@ Tables and equations checked against the ASCE 7-10, 7-16 and 7-22 PDFs.
 Agreement with codeSpectra's ``elf.base_shear`` / ``seismic_design_category``
 was checked outside the suite (432 ELF cases and their SDC, to 4e-16).
 """
+import warnings
+
 import numpy as np
 import pytest
 
-from apeQuake.code_spectrum.codes import ASCE7_22Spectrum
+from apeQuake.code_spectrum.codes import ASCE7_16Spectrum, ASCE7_22Spectrum
 from apeQuake.design import asce7
 
 
@@ -111,3 +113,64 @@ def test_validation(kw, match):
     base = {"W": 100.0, "R": 8.0, "sds": 1.0, "sd1": 0.6, "s1": 0.3, "tl": 8.0, "T": 1.0, "hn": 20.0}
     with pytest.raises(ValueError, match=match):
         asce7.base_shear(**{**base, **kw})
+
+
+# ---------------------------------------------- 7-16 Section 11.4.8 (Cs)
+# Ss = 1.5, S1 = 0.6, Site Class D: SDS = 1.0, SD1 = 0.68, Ts = 0.68 s, 1.5 Ts = 1.02 s
+SOFT = {"W": 1.0, "R": 8.0, "sds": 1.0, "sd1": 0.68, "s1": 0.6, "tl": 3.0}
+
+
+@pytest.mark.parametrize("T, cs", [
+    (0.5, 1.0 / 8.0),
+    (1.0, 1.0 / 8.0),                             # Ts < T <= 1.5 Ts: no cap
+    (1.5, 1.5 * 0.68 / (1.5 * 8.0)),              # 1.5 x Eq. 12.8-3
+    (3.2, 0.044),                                 # floor, Eq. 12.8-5
+])
+def test_site_class_d_exception_2(T, cs):
+    r = asce7.base_shear(**SOFT, T=T, site_class="D")
+    assert np.isclose(r.Cs, cs)
+    assert r.breakdown["section_11.4.8"] == "exception_2"
+
+
+def test_exception_2_matches_the_exception_2_spectrum():
+    m = ASCE7_16Spectrum(1.5, 0.6, "D", 3.0, allow_exception=True)
+    for T in (0.3, 0.9, 1.02, 1.03, 2.0, 2.9, 3.5, 4.0):          # both sides of 1.5 Ts and TL
+        _cs, bd = asce7.seismic_response_coefficient(
+            sds=m.sds, sd1=m.sd1, s1=m.s1, T=T, tl=m.tl, R=2.0, site_class=m.site_class)
+        uncapped = min(v for k, v in bd.items() if k.startswith("Cs_") and "min" not in k)
+        assert np.isclose(uncapped, m.sa(T)[0] / 2.0)
+
+
+def test_site_class_e_exception_3_is_for_short_periods_only():
+    r = asce7.base_shear(**SOFT, T=0.6, site_class="E")
+    assert r.breakdown["section_11.4.8"] == "exception_3" and np.isclose(r.Cs, 1.0 / 8.0)
+    with pytest.raises(ValueError, match="11.4.8"):
+        asce7.base_shear(**SOFT, T=0.7, site_class="E")
+
+
+@pytest.mark.parametrize("change, rule", [
+    ({"site_class": "C"}, "not_applicable"),
+    ({"site_class": "D", "s1": 0.19}, "not_applicable"),
+    ({"site_class": "site-specific"}, "site_specific"),
+    ({"site_class": "F"}, "site_specific"),
+    ({"s1": 0.19}, "not_applicable"),
+    ({"site_class": "D", "edition": "7-10"}, None),
+    ({"site_class": "D", "edition": "7-22"}, None),
+])
+def test_section_11_4_8_leaves_other_cases_unscaled(change, rule):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        r = asce7.base_shear(**{**SOFT, "T": 1.5, **change})
+    assert np.isclose(r.Cs, 0.68 / (1.5 * 8.0))
+    assert r.breakdown.get("section_11.4.8") == rule
+
+
+def test_missing_site_class_warns_only_where_it_matters():
+    with pytest.warns(UserWarning, match="11.4.8 was not checked"):
+        r = asce7.base_shear(**SOFT, T=1.5)
+    assert r.breakdown["section_11.4.8"] == "not_checked"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        asce7.base_shear(**SOFT, T=0.6)            # T <= Ts
+    with pytest.raises(ValueError, match="site_class"):
+        asce7.base_shear(**SOFT, T=1.5, site_class="CD")

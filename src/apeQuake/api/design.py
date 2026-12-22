@@ -7,6 +7,7 @@ given in; the result uses the same unit.
 from __future__ import annotations
 
 import tempfile
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -183,7 +184,8 @@ def design_sdc(args: dict[str, Any]) -> dict[str, Any]:
 
 
 _ELF_COMMON = ("w", "r", "t", "hn", "structureType", "stories")
-_ELF_ASCE = ("edition", "sds", "sd1", "s1", "tl", "riskCategory", "ie", "applyUpperLimit")
+ELF_SITE_CLASSES = ("A", "B", "C", "D", "E", "F", "site-specific")
+_ELF_ASCE = ("siteClass", "edition", "sds", "sd1", "s1", "tl", "riskCategory", "ie", "applyUpperLimit")
 _ELF_NEC = ("z", "siteClass", "region", "importance", "phiP", "phiE")
 
 
@@ -219,6 +221,10 @@ def _elf_asce(args: dict[str, Any]) -> dict[str, Any]:
         "structure_type": c.enum(args.get("structureType", "other"), "args.structureType",
                                  ASCE_STRUCTURE_TYPES),
     }
+    if "siteClass" in args:
+        kw["site_class"] = c.enum(args["siteClass"], "args.siteClass", ELF_SITE_CLASSES)
+        if kw["edition"] != "7-16":
+            raise c.ArgError("args.siteClass: only used with edition 7-16 (Section 11.4.8)")
     if "ie" in args:
         kw["Ie"] = c.number(args["ie"], "args.ie", exclusive_minimum=0, maximum=2)
     _period_args(args, kw)
@@ -228,12 +234,16 @@ def _elf_asce(args: dict[str, Any]) -> dict[str, Any]:
         kw["apply_upper_limit"] = args["applyUpperLimit"]
     if "stories" in args:
         kw["weights"], kw["heights"] = _stories(args["stories"])
-    r = asce7.base_shear(**kw, metric=True)
+    with warnings.catch_warnings():       # reported as section1148 = "not_checked"
+        warnings.filterwarnings("ignore", message="ASCE 7-16 Section 11.4.8 was not checked")
+        r = asce7.base_shear(**kw, metric=True)
     out = {"code": "asce7", "edition": r.edition, "v": r.V, "cs": r.Cs, "t": r.T, "ta": r.Ta,
            "cu": r.Cu, "k": r.k, "w": r.W, "r": r.R, "ie": r.Ie,
            "method": r.breakdown["method"],
            "governing": r.breakdown["governing"].split(" ")[-1],
            "limits": _limits(r.edition, r.breakdown)}
+    if "section_11.4.8" in r.breakdown:
+        out["section1148"] = r.breakdown["section_11.4.8"]
     if r.Fx is not None:
         out["stories"] = _story_payload(kw["weights"], kw["heights"], r.Fx, r.Vx)
     return out

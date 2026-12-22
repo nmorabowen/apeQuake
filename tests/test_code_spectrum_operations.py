@@ -17,7 +17,8 @@ def test_scaled_and_reduced():
     np.testing.assert_allclose(A.scaled(1.5).sa(T), 1.5 * A.sa(T))
     np.testing.assert_allclose(A.reduced(8.0, Ie=1.25).sa(T), A.sa(T) * 1.25 / 8.0)
     np.testing.assert_allclose(N.reduced(6.0, Ie=1.3, phi_p=0.9, phi_e=0.9).sa(T),
-                               N.sa(T) * 1.3 / (6.0 * 0.81))
+                               N.reduced_sa(T, r_factor=6.0, phi_p=0.9, phi_e=0.9,
+                                            importance=1.3))
     with pytest.raises(ValueError):
         A.scaled(0.0)
 
@@ -86,3 +87,13 @@ def test_vertical_from_site_specific_needs_ss():
     v = s.vertical(ss=1.2, site_class="D")
     assert isinstance(v, ASCE7_16VerticalSpectrum) and np.isclose(v.cv, 1.34)
     assert v.default_periods(4.0).max() == 2.0
+
+
+@pytest.mark.parametrize("ascending", [True, False])
+def test_nec_reduced_uses_the_plateau_like_reduced_sa(ascending):
+    n = NECSpectrum(z=0.4, site_class="D", region="sierra", ascending_branch=ascending)
+    kw = {"phi_p": 0.9, "phi_e": 0.8}
+    np.testing.assert_allclose(n.reduced(8.0, Ie=1.3, **kw).sa(T),
+                               n.reduced_sa(T, r_factor=8.0, importance=1.3, **kw))
+    v = NECSpectrum(z=0.4, site_class="D", region="sierra", component="vertical")
+    np.testing.assert_allclose(v.reduced(8.0).sa(T), 2.0 / 3.0 * n.reduced(8.0).sa(T))

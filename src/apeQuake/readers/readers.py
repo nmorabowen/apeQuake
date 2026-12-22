@@ -12,7 +12,8 @@ Three formats, one result type (:class:`RecordFile`, one component per file):
   then values row by row.  ``dt = 1 / frecuencia``.
 * ``"txt"`` — generic text: non-numeric header lines, then values row by row
   (one or several per line).  ``dt`` from a header line containing ``DT``
-  (``DT = 0.005``) or from the ``dt=`` argument.
+  (``DT = 0.005``) or from the ``dt=`` argument.  A two-column table whose first
+  column is a uniform time is read as ``time, acceleration``.
 
 A non-numeric line inside the data block raises ``ValueError`` naming the line:
 the readers never fill gaps with zeros, which would silently change the motion.
@@ -177,11 +178,49 @@ def read_renac(path: str | Path) -> RecordFile:
     )
 
 
+def _time_table(lines: list[str], path: str | Path) -> tuple[np.ndarray, float] | None:
+    """``(acceleration, dt)`` of a ``time, acceleration`` table; ``None`` if it is not one.
+
+    A table has the same number (>= 2) of values on every row and a strictly
+    increasing first column.  Read row by row its times would enter the motion.
+    """
+    rows = [s.replace(",", " ").split() for s in lines if s.strip()]
+    ncol = len(rows[0])
+    if len(rows) < 3 or ncol < 2 or any(len(r) != ncol for r in rows):
+        return None
+    try:
+        table = np.array(rows, dtype=float)
+    except ValueError:
+        return None                        # _values names the offending line
+    steps = np.diff(table[:, 0])
+    if not np.all(steps > 0.0):
+        return None
+    dt = float((table[-1, 0] - table[0, 0]) / steps.size)
+    # Printed times are rounded: compare each with the uniform grid, not the steps.
+    grid = table[0, 0] + dt * np.arange(len(rows))
+    uniform = bool(np.max(np.abs(table[:, 0] - grid)) <= 0.1 * dt)
+    if not uniform and len(rows) < 10:
+        return None                        # a few rising accelerations, not a time
+    if not uniform:
+        raise ValueError(f"{path}: the first column looks like a non-uniform time; read the "
+                         "columns yourself and use Record(time_array=...).")
+    if ncol > 2:
+        raise ValueError(f"{path}: the first column looks like a time followed by {ncol - 1} "
+                         "columns; one component per file is expected. Read the columns "
+                         "yourself and use Record(x=..., y=..., z=..., dt=...).")
+    return table[:, 1], float(f"{dt:.9g}")
+
+
 def read_txt(path: str | Path, *, dt: float | None = None) -> RecordFile:
     """Read a generic text file: header lines, then values row by row.
 
     ``dt`` comes from a header line containing ``DT`` (``DT = 0.005``) unless
     given; a ``dt`` argument that disagrees with the header raises.
+
+    A two-column ``time, acceleration`` table is recognised by its uniform,
+    increasing first column: only the second column is the motion, and ``dt``
+    defaults to the time step of the first (a header or argument ``dt`` more
+    than 1 % away from it raises).  Tables with more columns raise.
     """
     lines = _lines(path)
     start = next((i for i, s in enumerate(lines) if _is_numeric(s)), None)
@@ -194,21 +233,32 @@ def read_txt(path: str | Path, *, dt: float | None = None) -> RecordFile:
         if m:
             dt_head = float(m.group(1))
             break
-    if dt is None and dt_head is None:
+    table = _time_table(lines[start:], path)
+    if dt is None and dt_head is None and table is None:
         raise ValueError(f"{path}: the header gives no DT; pass dt=.")
     if dt is not None and dt_head is not None and not np.isclose(dt, dt_head, rtol=1e-6):
         raise ValueError(f"{path}: dt={dt} disagrees with the header DT={dt_head}.")
+    dt_used = dt if dt is not None else dt_head
+    if table is not None:
+        data, dt_col = table
+        if dt_used is None:
+            dt_used = dt_col
+        elif not np.isclose(dt_used, dt_col, rtol=0.01):
+            raise ValueError(f"{path}: dt={dt_used} disagrees with the time column "
+                             f"(step {dt_col:g}).")
+    else:
+        data = _values(lines[start:], start, path)
     unit_lines = [s for s in header if re.search(r"UNIT|UNIDAD", s, re.IGNORECASE)]
     units: AccelUnit | None = next(
         (u for u in map(_units_from_text, unit_lines) if u is not None), None
     )
     return RecordFile(
-        data=_values(lines[start:], start, path),
-        dt=float(dt if dt is not None else dt_head),  # type: ignore[arg-type]
+        data=data,
+        dt=float(dt_used),  # type: ignore[arg-type]
         units=units,
         format="txt",
         path=str(path),
-        metadata={},
+        metadata={} if table is None else {"layout": "time, acceleration"},
     )
 
 

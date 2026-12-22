@@ -31,5 +31,7 @@ rec.code_spectrum.add(a.envelope(n, label="NEC / ASCE envelope"))
 | `peak(t_max=4)` | `(T, Sa)` at the maximum ordinate |
 
 `parameters()` of the result lists the factors and the codes it was built
-from. `sd()` is the generic `Sa g (T/2π)²`. For NEC static design, use
-`NECSpectrum.reduced_sa`, which also drops the ascending branch.
+from. `sd()` is the generic `Sa g (T/2π)²`. `NECSpectrum.reduced` always takes
+the plateau down to `T = 0`, like `reduced_sa`: NEC does not allow the ascending
+branch for the fundamental mode. Other operations keep it, so build the spectrum
+with `ascending_branch=False` before scaling or enveloping it for design.

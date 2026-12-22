@@ -17,6 +17,18 @@
           ],
           "description": "ASCE 7 edition (default 7-16)."
         },
+        "siteClass": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "site-specific"
+          ],
+          "description": "Site class, edition 7-16 only: applies the Section 11.4.8 exceptions to Cs (D, E with S1 >= 0.2). site-specific: SDS / SD1 from a Chapter 21 study."
+        },
         "sds": {
           "type": "number",
           "minimum": 0,
@@ -140,6 +152,22 @@
           "required": [
             "hn"
           ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "siteClass"
+            ]
+          },
+          "then": {
+            "properties": {
+              "edition": {
+                "const": "7-16"
+              }
+            }
+          }
         }
       ]
     },
