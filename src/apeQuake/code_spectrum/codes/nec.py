@@ -16,7 +16,7 @@ from typing import Any, Iterable
 
 import numpy as np
 
-from ..base import G, CodeSpectrumModel, register_code
+from ..base import G, CodeSpectrumModel, DerivedSpectrum, _positive_factor, register_code
 
 #: Zone-factor columns of Tables 3-5 (zones I..VI; the last one is ">= 0.50").
 Z_COLUMNS = (0.15, 0.25, 0.30, 0.35, 0.40, 0.50)
@@ -112,8 +112,8 @@ class NECSpectrum(CodeSpectrumModel):
         record).  NEC allows that branch **only for modes other than the
         fundamental**: for static analysis and the fundamental mode the
         plateau ``eta Z Fa`` extends down to T = 0 (appendix 10.1.2), which is
-        ``False``.  :meth:`reduced_sa` (force-based design) always uses the
-        plateau.
+        ``False``.  :meth:`reduced_sa` and :meth:`reduced` (design
+        ordinates) always use the plateau.
 
     Example
     -------
@@ -243,6 +243,28 @@ class NECSpectrum(CodeSpectrumModel):
         T = self._periods(T)
         sa = self._horizontal(T, ascending=False)
         return importance * sa / (r_factor * phi_p * phi_e)
+
+    def reduced(
+        self,
+        R: float,
+        *,
+        Ie: float = 1.0,
+        phi_p: float = 1.0,
+        phi_e: float = 1.0,
+        label: str | None = None,
+    ) -> DerivedSpectrum:
+        """Design spectrum ``I Sa / (R phiP phiE)`` (``I`` passed as ``Ie``).
+
+        Like :meth:`reduced_sa`, it takes the plateau down to T = 0 whatever
+        ``ascending_branch`` is: NEC does not allow the left branch for the
+        fundamental mode.  The component (horizontal / vertical) is kept.
+        """
+        vals = {n: _positive_factor(n, v) for n, v in
+                (("R", R), ("Ie", Ie), ("phi_p", phi_p), ("phi_e", phi_e))}
+        k = self._scale * vals["Ie"] / (vals["R"] * vals["phi_p"] * vals["phi_e"])
+        return DerivedSpectrum(label or f"{self.code} / R={vals['R']:g}",
+                               lambda T: k * self._horizontal(T, ascending=False),
+                               (self,), vals)
 
     def parameters(self) -> dict[str, Any]:
         return {

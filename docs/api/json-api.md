@@ -21,7 +21,7 @@ dispatch({"api": "apeQuake/1", "command": "site.assess",
 | `site.assess` | The NEC-SE-DS, ASCE 7-16, ASCE 7-22 (approximate) and IG-EPN comparison: parameters, spectra, the rock and site views, and warnings. |
 | `spectrum.code` | One code spectrum by `code`: `ASCE7-10` / `ASCE7-16` (ss, s1, siteClass, tl), `ASCE7-22` (sms, sm1, siteClass, tl), `ASCE7-22-MPRS` (the 22 MCE_R ordinates `saMcer`, siteClass, tl, optional sms/sm1), `NEC-15` (z, siteClass, region). Returns the parameters, knee periods and Sa(T); with `export` {format: `csv`, `etabs`, `sap2000`, `opensees-tcl`, `opensees-python`; units} also the file text. |
 | `design.sdc` | ASCE 7 §11.6 seismic design category from sds, sd1, s1 and riskCategory, with Ie (Table 1.5-2). |
-| `design.elf` | ELF base shear. `code: "asce7"` (edition 7-10 / 7-16 / 7-22, §12.8 Method 2) or `"nec"` (NEC-SE-DS 6.3); `t` and/or `hn`; optional `stories` [{weight, height}] for Fx and Vx. ASCE results list every Cs limit with this edition's equation number. |
+| `design.elf` | ELF base shear. `code: "asce7"` (edition 7-10 / 7-16 / 7-22, §12.8 Method 2) or `"nec"` (NEC-SE-DS 6.3); `t` and/or `hn`; optional `stories` [{weight, height}] for Fx and Vx. ASCE results list every Cs limit with this edition's equation number. In 7-16, give `siteClass` (`A`–`F` or `site-specific`): it applies the §11.4.8 exceptions, and `section1148` reports the outcome (`not_checked` if it is missing and S1 ≥ 0.2). |
 
 **Error codes:**
 

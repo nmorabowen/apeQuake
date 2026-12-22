@@ -41,6 +41,7 @@ asce7.seismic_design_category(0.4, 0.25, s1=0.3, table_11_6_1_only=True,
 ```python
 r = asce7.base_shear(
     W=50_000, R=8.0, sds=m.sds, sd1=m.sd1, s1=m.s1, tl=m.tl, risk_category="II",
+    site_class=m.site_class,
     T=2.1, hn=40.0, structure_type="steel_moment_frame",     # T capped at Cu Ta
     weights=w, heights=h,                                     # optional Fx, Vx
     edition="7-16",
@@ -57,6 +58,23 @@ r.breakdown                                     # every Cs equation and limit
   floored by `0.044 SDS Ie ≥ 0.01` and, where `S1 ≥ 0.6`, by `0.5 S1 / (R/Ie)`.
 - `k` is 1 below 0.5 s, 2 above 2.5 s, and linear between. Pass
   `k_interpolate=False` to use 2, which the code also allows.
+
+### Site Classes D and E in 7-16 (Section 11.4.8)
+
+Section 11.4.8 requires a site-specific hazard analysis for Site Classes D and E
+with `S1 ≥ 0.2`, unless one of its exceptions is used. Pass `site_class`, and
+`Cs` follows them:
+
+| Site class, `S1 ≥ 0.2` | `Cs` | `breakdown["section_11.4.8"]` |
+|---|---|---|
+| D (exception 2) | Eq. 12.8-2 for `T ≤ 1.5 Ts`; **1.5 ×** Eq. 12.8-3 or 12.8-4 beyond | `"exception_2"` |
+| E (exception 3) | classical, `T ≤ Ts` only; longer periods raise | `"exception_3"` |
+| `"site-specific"`, or F | classical, with your Chapter 21 `SDS` and `SD1` | `"site_specific"` |
+| not given | classical, **not checked**; warns if `T > Ts` | `"not_checked"` |
+
+For Site Class D this raises `Cs` by up to 50 %. Versions before this check
+ignored it, so review 7-16 base shears computed for Site Class D with
+`S1 ≥ 0.2` and `T > Ts`.
 
 ### ASCE 7-22 Method 1
 

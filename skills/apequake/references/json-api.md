@@ -10,7 +10,7 @@ dispatch({"api": "apeQuake/1", "command": "zoning.at", "args": {"lat": -0.22, "l
 # {"api": "apeQuake/1", "ok": true, "result": {...}}  |  {"ok": false, "error": {"code", "message"}}
 ```
 
-- `API_VERSION = "1.4.0"`. History: 1.0.1 envelope branches titled Ok / Error and `py.typed`; 1.0.2 every `$ref` names its file (`common.json#/...`, even inside common.json, for json-schema-ref-parser); 1.1.0 `map.layer`; 1.2.0 `notices` (structured warnings); 1.3.0 `report.build` and error code `report_unavailable`; 1.4.0 `spectrum.code`, `design.sdc`, `design.elf`.
+- `API_VERSION = "1.5.0"`. History: 1.0.1 envelope branches titled Ok / Error and `py.typed`; 1.0.2 every `$ref` names its file (`common.json#/...`, even inside common.json, for json-schema-ref-parser); 1.1.0 `map.layer`; 1.2.0 `notices` (structured warnings); 1.3.0 `report.build` and error code `report_unavailable`; 1.4.0 `spectrum.code`, `design.sdc`, `design.elf`; 1.5.0 `design.elf` `siteClass` / `section1148` (ASCE 7-16 11.4.8).
 - Commands: `api.describe` (version, commands, schemas, `common`), `zoning.at` {lat, lon},
   `site.assess` {lat, lon, vs30 | siteClass, method?, ss?, s1?, z?, region?, tlAsce?},
   `map.layer` {layer: necZones | igepnHazard | faults | sourceZones | capitals | provinces;

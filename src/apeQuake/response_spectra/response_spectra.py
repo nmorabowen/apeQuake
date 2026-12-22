@@ -29,6 +29,20 @@ RSRepresentation = Literal["linear", "semilogx", "loglog"]
 SaMode = Literal["pseudo", "absolute"]
 
 
+def _acceleration(df: pd.DataFrame, comp: str) -> np.ndarray:
+    """Samples of one component; raises on NaN / inf.
+
+    The kernels are compiled with ``fastmath``, which assumes finite numbers: a
+    NaN would give a plausible but wrong spectrum instead of NaN.
+    """
+    ag = df[comp].to_numpy(dtype=float)
+    bad = np.flatnonzero(~np.isfinite(ag))
+    if bad.size:
+        raise ValueError(f"Component '{comp}' has {bad.size} non-finite sample(s), the first at "
+                         f"index {bad[0]}; fix the record before computing response spectra.")
+    return ag
+
+
 @njit(cache=True, fastmath=True, parallel=True)
 def _newmark_spectra_kernel(
     ag: np.ndarray,
@@ -451,7 +465,7 @@ class ResponseSpectra:
 
         # --- Loop over components and periods ---
         for comp in comps:
-            ag = df_work[comp].to_numpy(dtype=float)
+            ag = _acceleration(df_work, comp)
 
             if parallel and _NUMBA_AVAILABLE:
                 Sd_comp, Sv_comp, Sa_comp = _newmark_spectra_kernel(
@@ -545,7 +559,7 @@ class ResponseSpectra:
                 raise ValueError(f"Component '{component}' not found in selected DataFrame.")
             comp = component
 
-        ag = df_work[comp].to_numpy(dtype=float)
+        ag = _acceleration(df_work, comp)
         time = df_work["time"].to_numpy(dtype=float)
         u, v, a_rel = self._newmark_sdof(
             ag=ag,
@@ -989,8 +1003,8 @@ class ResponseSpectra:
         if T.ndim != 1 or T.size == 0 or np.any(T <= 0.0):
             raise ValueError("periods must be a non-empty 1D sequence of values > 0.")
 
-        a1 = df_work[components[0]].to_numpy(dtype=float)
-        a2 = df_work[components[1]].to_numpy(dtype=float)
+        a1 = _acceleration(df_work, components[0])
+        a2 = _acceleration(df_work, components[1])
         angles = np.arange(int(round(n_ang))) * float(angle_step)
         th = np.radians(angles)
         cos_t, sin_t = np.cos(th)[:, None], np.sin(th)[:, None]

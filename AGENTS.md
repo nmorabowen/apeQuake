@@ -38,17 +38,18 @@ recurs. Why there is no guide or lint yet: `docs/agent-surface.md`.
 
 ```bash
 pip install -e ".[dev]"            # pytest, ruff, mypy (+ runtime deps)
-python -m pytest -q                # 53 passed, ~20 s (2026-09-25)
+python -m pytest -q                # ~700 tests, ~80 s (2026-12-22)
 pip install -e ".[docs]"
 python -m mkdocs build --strict    # must be clean before a PR that touches docs/ or docstrings
 ```
 
 Traps:
 
-1. **No CI runs the tests.** The only workflow, `.github/workflows/docs.yml`,
-   deploys the site on push to `main` (paths include `src/**`) and does not run
-   on PRs. It runs `mkdocs gh-deploy --force`, which is *not* strict, so a docs
-   warning ships silently. Run pytest and the strict build locally.
+1. **CI runs pytest only.** `.github/workflows/tests.yml` runs it on PRs and on
+   push to `main`; ruff, mypy and the docs build are not gated.
+   `.github/workflows/docs.yml` deploys the site on push to `main` with
+   `mkdocs gh-deploy --force`, which is *not* strict, so a docs warning ships
+   silently. Run the strict build locally.
 2. **obspy is a hard runtime dependency.** `from apeQuake import Record` works
    without it, but constructing a `Record` fails: `Record.__init__` attaches
    `Filter`, whose module imports obspy at the top.
@@ -59,8 +60,8 @@ Traps:
    backend first (`matplotlib.use("Agg")` at the top of the file, as in
    `tests/test_spectrogram.py`).
 5. **ruff and mypy are in `[dev]` but not enforced, and the tree is not clean**
-   (2026-09-25: `ruff check .` 11 findings; `ruff format --check .` would
-   rewrite 24 files; `mypy src` 26 errors). Don't mass-reformat or mass-fix in
+   (2026-12-22: `ruff check .` 288 findings with a current ruff;
+   `mypy --python-version 3.12 src` 100 errors). Don't mass-reformat or mass-fix in
    a feature PR; keep the files you add clean (`python -m ruff check <files>`).
 6. **GitHub Pages had to be enabled once by hand** (done 2026-05-29). If the
    site 404s after a successful deploy, check `gh api repos/nmorabowen/apeQuake/pages`
@@ -100,6 +101,12 @@ named on each item are the record of why.
 - [ ] **Validate numerics against an independent reference.** The bar is
       `tests/test_newmark.py`: Newmark against `scipy.integrate.solve_ivp`,
       a closed-form steady state, and the `Sa = ω²·Sd` identity.
+- [ ] **Refuse data the kernel cannot handle.** The Numba kernels use `fastmath`,
+      which assumes finite numbers: a NaN gave a plausible wrong spectrum. Read
+      components through `_acceleration` (`test_non_finite_samples_raise`).
+- [ ] **A code provision holds in every path that reaches the design value.** The
+      7-16 spectrum applied 11.4.8 exception 2 and `design.asce7.base_shear` did
+      not, up to 33 % low (`test_exception_2_matches_the_exception_2_spectrum`).
 - [ ] **No dead parameters.** A parameter that is accepted and documented must
       be read (`Spectrum.compare(combined=)` was not; removed in `9e9e416`).
 

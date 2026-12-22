@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from apeQuake.core.types import ComponentName
+from apeQuake.core.units import conversion_factor
 
 from .base import CodeSpectrumModel, available_codes, get_model_class
 
@@ -27,7 +28,7 @@ class CodeSpectrum:
     -------
     >>> rec.code_spectrum.add("ASCE7-16", ss=1.5, s1=0.6, site_class="D", tl=8.0)
     >>> rec.code_spectrum.compute()
-    >>> rec.code_spectrum.compute_record(units_per_g=9.81)  # record in m/s^2
+    >>> rec.code_spectrum.compute_record()   # units from Record.units
     >>> rec.code_spectrum.plot()
     """
 
@@ -122,7 +123,7 @@ class CodeSpectrum:
         *,
         components: Sequence[ComponentName] | None = None,
         damping: float = 0.05,
-        units_per_g: float = 1.0,
+        units_per_g: float | None = None,
         df: pd.DataFrame | None = None,
         parallel: bool = True,
     ) -> dict[ComponentName, np.ndarray]:
@@ -131,11 +132,15 @@ class CodeSpectrum:
         Evaluated at the cached ``periods`` greater than zero (call
         :meth:`compute` first, or it is called with defaults).  ``units_per_g``
         is how many acceleration units of the record make one g (``1`` if the
-        record is in g, ``9.80665`` if in m/s^2, ``981`` if in cm/s^2).
+        record is in g, ``9.80665`` if in m/s^2, ``980.665`` if in cm/s^2).  By
+        default it comes from ``Record.units``, or is 1 if the record declares none.
         ``df`` optionally replaces ``record.df`` (it is copied, never modified).
         """
         from apeQuake.response_spectra import ResponseSpectra
 
+        if units_per_g is None:
+            units = self._record.units
+            units_per_g = 1.0 if units is None else conversion_factor("g", units)
         if units_per_g <= 0.0:
             raise ValueError("units_per_g must be > 0")
         if self.periods is None:

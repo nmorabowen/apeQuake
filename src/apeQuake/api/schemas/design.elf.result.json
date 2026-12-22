@@ -66,6 +66,16 @@
           "type": "string",
           "description": "Equation that sets Cs."
         },
+        "section1148": {
+          "enum": [
+            "not_applicable",
+            "exception_2",
+            "exception_3",
+            "site_specific",
+            "not_checked"
+          ],
+          "description": "Edition 7-16: how Section 11.4.8 was applied to Cs. not_checked: S1 >= 0.2 without siteClass; Cs is too low if the site is class D and T > Ts."
+        },
         "limits": {
           "type": "array",
           "items": {

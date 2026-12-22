@@ -63,7 +63,10 @@ fundamental**; for static analysis and the fundamental mode the plateau reaches
 T = 0 (appendix 10.1.2). The default draws the full Fig. 3 curve
 (`Sa(0) = Z Fa`), which is what you want when comparing with a record;
 pass `ascending_branch=False` for the plateau (`Sa(0) = eta Z Fa`).
-`reduced_sa`, used for force-based design, always takes the plateau.
+`reduced_sa` and `reduced`, used for force-based design, always take the plateau.
+Exports write the spectrum as built: pass `ascending_branch=False` for static
+analysis or if the fundamental period can fall below `T0`. ETABS, SAP2000 and
+OpenSees files state in their header when the branch is included.
 
 Displacement spectrum (3.3.2, p. 36): `Sd = Sa g (T / 2 pi)^2` for `T <= TL`; it is
 held constant beyond `TL` (Fig. 4), with `TL` capped at 4 s for classes D and E.

@@ -167,3 +167,41 @@ def test_from_files_unknown_units_need_units_argument(tmp_path):
     with pytest.raises(ValueError, match="declare no unit"):
         Record.from_files(x=q, y=write_at2(tmp_path / "a.AT2", dt=0.01), dt=0.01)
     assert Record.from_files(x=q, dt=0.01, units="g").units == "g"
+
+
+# ----------------------------------------------- time, acceleration tables
+def _table(path, *cols, header="", fmt="%.6f"):
+    np.savetxt(path, np.column_stack(cols), header=header, comments="", fmt=fmt)
+    return path
+
+
+ACC = 0.2 * np.sin(np.arange(200) * 0.06)
+
+
+@pytest.mark.parametrize("header, dt", [("", None), ("DT = 0.01", None), ("", 0.01)])
+def test_txt_two_column_table(tmp_path, header, dt):
+    p = _table(tmp_path / "t.txt", np.arange(200) * 0.01, ACC, header=header)
+    f = read_txt(p, dt=dt)
+    assert f.dt == 0.01 and f.metadata["layout"] == "time, acceleration"
+    np.testing.assert_allclose(f.data, ACC, atol=1e-6)
+
+
+def test_txt_table_with_rounded_times(tmp_path):
+    p = _table(tmp_path / "t.txt", np.arange(200) / 128, ACC, fmt="%.4f")
+    assert np.isclose(read_txt(p).dt, 1 / 128, rtol=1e-3)
+
+
+def test_txt_table_errors(tmp_path):
+    t = np.arange(200) * 0.01
+    with pytest.raises(ValueError, match="time column"):
+        read_txt(_table(tmp_path / "a.txt", t, ACC), dt=0.02)
+    with pytest.raises(ValueError, match="one component per file"):
+        read_txt(_table(tmp_path / "b.txt", t, ACC, ACC))
+    gap = np.arange(200) != 100                                  # one sample missing
+    with pytest.raises(ValueError, match="non-uniform time"):
+        read_txt(_table(tmp_path / "c.txt", t[gap], ACC[gap]))
+
+
+def test_txt_several_values_per_row_is_still_one_series(tmp_path):
+    p = _table(tmp_path / "w.txt", ACC[::2], ACC[1::2], header="DT = 0.01")
+    np.testing.assert_allclose(read_txt(p).data, ACC, atol=1e-6)

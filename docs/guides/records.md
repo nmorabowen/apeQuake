@@ -54,6 +54,9 @@ rec.source_files   # {'X': ..., 'Y': ..., 'Z': ...}
 | `"renac"` | `RENAC` or `Frecuencia de muestreo` header | `1 / Frecuencia de muestreo (Hz)` | `Unidades:` line |
 | `"txt"` | anything else | a header line with `DT` (`DT = 0.005`), or `dt=` | a header line with `Units` / `Unidades`, if any |
 
+- A `"txt"` file with two columns, a uniform time and the acceleration, is
+  recognised by its first column: only the second is read, and `dt` may come from
+  the first. A time followed by several components raises; load it yourself.
 - `units=` converts every file to one unit (`Record.from_files(..., units="cm/s2")`);
   without it, files that declare a unit must agree, and mixing files with and
   without a declared unit raises.

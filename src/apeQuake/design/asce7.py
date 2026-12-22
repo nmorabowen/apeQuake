@@ -26,12 +26,20 @@ the SDC from Table 11.6-1 alone.  The conditions those provisions place on
 irregularity, redundancy and diaphragms cannot be checked from these inputs:
 passing the flag asserts them.
 
+ASCE 7-16 Section 11.4.8 requires a site-specific hazard analysis for Site
+Class D or E with ``S1 >= 0.2`` unless an exception is used.  Given
+``site_class``, ``Cs`` follows exception 2 for D (Eq. 12.8-2 for ``T <= 1.5 Ts``,
+**1.5 times** Eq. 12.8-3 / 12.8-4 beyond) and exception 3 for E (``T <= Ts``
+only; longer periods raise).  Without ``site_class`` it cannot be checked: a
+warning is issued where it could change ``Cs`` (``T > Ts``).
+
 ``Cq``: 7-16 and 7-22 print ``0.0019 ft (0.00058 m)``.  ``0.0019 s/ft`` is
 ``0.0062 s/m`` (the NEC-SE-DS value), so the printed SI figure is not used:
 heights are converted to ft and the ft coefficient applied.
 """
 from __future__ import annotations
 
+import warnings
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any, Literal
@@ -93,6 +101,12 @@ _EQ = {
              "cap_TL": "12.8-5", "min": "12.8-6", "min_S1": "12.8-7", "Ta": "12.8-8",
              "Ta_N": "12.8-9", "Ta_wall": "12.8-10", "Cw": "12.8-11"},
 }
+
+#: ``site_class`` values accepted for Section 11.4.8.  F always comes from a site
+#: response analysis; "site-specific" marks any other Chapter 21 SDS / SD1.
+_SITE_CLASSES = ("A", "B", "C", "D", "E", "F", "SITE-SPECIFIC")
+#: Section 11.4.8 item 3 (7-16): Site Classes D and E from this S1 on.
+_S1_11_4_8 = 0.2
 
 #: Section 12.8.2.1: ``Ta = 0.1 N`` is for frames that are entirely moment frames.
 _MOMENT_FRAMES = ("steel_moment_frame", "concrete_moment_frame")
@@ -285,6 +299,41 @@ def upper_limit_coefficient(sd1: float) -> float:
     return float(np.interp(sd1, _CU_SD1, _CU))
 
 
+def _section_11_4_8(site_class: str | None, *, s1: float, T: float, ts: float) -> str:
+    """How ASCE 7-16 Section 11.4.8 (item 3) bears on ``Cs``; raises if it forbids it.
+
+    ``"not_applicable"``, ``"exception_2"``, ``"exception_3"``,
+    ``"site_specific"`` (study values, used as given) or ``"not_checked"``.
+    """
+    if site_class is None:
+        if s1 < _S1_11_4_8:
+            return "not_applicable"
+        if T > ts:
+            warnings.warn(
+                "ASCE 7-16 Section 11.4.8 was not checked: S1 >= 0.2 and T > Ts, but no "
+                "site_class was given. For Site Class D, Cs beyond 1.5 Ts must be 1.5 times "
+                "Eq. 12.8-3 / 12.8-4 (exception 2), so this Cs may be too low. Pass "
+                "site_class ('site-specific' for Chapter 21 values).", UserWarning,
+                stacklevel=4)
+        return "not_checked"
+    sc = str(site_class).strip().upper()
+    if sc not in _SITE_CLASSES:
+        raise ValueError("site_class must be 'A' to 'F' or 'site-specific' for ASCE 7-16; "
+                         f"got {site_class!r}")
+    if sc in ("F", "SITE-SPECIFIC"):
+        return "site_specific"
+    if sc not in ("D", "E") or s1 < _S1_11_4_8:
+        return "not_applicable"
+    if sc == "D":
+        return "exception_2"
+    if T > ts:
+        raise ValueError(
+            "ASCE 7-16 Section 11.4.8: Site Class E with S1 >= 0.2 needs a site-specific "
+            f"hazard analysis, because T = {T:g} s exceeds Ts = {ts:g} s (exception 3). With "
+            "SDS / SD1 from such a study, pass site_class='site-specific'")
+    return "exception_3"
+
+
 def seismic_response_coefficient(
     *,
     sds: float,
@@ -297,6 +346,8 @@ def seismic_response_coefficient(
     edition: str = "7-16",
     spectrum: CodeSpectrumModel | None = None,
     t_peak_max: float = 5.0,
+    site_class: str | None = None,
+    ts: float | None = None,
 ) -> tuple[float, dict[str, Any]]:
     """``Cs`` per Section 12.8.1.1 with every limit; returns ``(Cs, breakdown)``.
 
@@ -306,6 +357,11 @@ def seismic_response_coefficient(
     the maximum (searched on ``0..t_peak_max``).  Without it, Method 2.
     ``breakdown`` maps each equation (edition numbering) to its value and names
     the governing one.
+
+    ``site_class`` matters in 7-16 only: Section 11.4.8 (see the module notes),
+    whose outcome is ``breakdown["section_11.4.8"]``.  Under exception 2 the cap
+    is absent for ``T <= 1.5 Ts`` and its listed value includes the 1.5 factor
+    beyond.  ``ts`` defaults to ``SD1 / SDS``.
     """
     ed = _edition(edition)
     eq = _EQ[ed]
@@ -328,9 +384,19 @@ def seismic_response_coefficient(
         cs_base = sds / ratio
         cap_eq = eq["cap"] if T <= tl else eq["cap_TL"]
         cap = sd1 / (T * ratio) if T <= tl else sd1 * tl / (T**2 * ratio)
-        cs = min(cs_base, cap)
         out.update({"method": 2 if ed == "7-22" else None,
-                    f"Cs_eq_{eq['method2']}": cs_base, f"Cs_cap_eq_{cap_eq}": cap})
+                    f"Cs_eq_{eq['method2']}": cs_base})
+        capped = True
+        if ed == "7-16":
+            if ts is None:
+                ts = sd1 / sds if sds > 0.0 else 0.0
+            rule = _section_11_4_8(site_class, s1=s1, T=T, ts=ts)
+            out["section_11.4.8"] = rule
+            if rule == "exception_2":
+                capped = T > 1.5 * ts
+                cap *= 1.5
+        if capped:
+            out[f"Cs_cap_eq_{cap_eq}"] = cap
     floor = max(0.044 * sds * Ie, 0.01)
     floor_s1 = 0.5 * s1 / ratio if s1 >= 0.6 else 0.0
     out[f"Cs_min_eq_{eq['min']}"] = floor
@@ -458,6 +524,10 @@ def base_shear(
         An approximate period from another Section 12.8.2.1 formula
         (:func:`approximate_period_stories`, :func:`shear_wall_period`), used
         instead of ``Ct hn^x``; give ``ta`` or ``hn``, not both.
+    site_class
+        In 7-16, ``"A"`` to ``"F"`` or ``"site-specific"`` (Chapter 21 values):
+        decides whether the Section 11.4.8 exceptions change ``Cs`` (see the module
+        notes).  Give it whenever ``S1 >= 0.2``; a model's ``site_class`` fits.
     max_sds_12_8_1_3, n_stories, site_class
         Section 12.8.1.3 (7-16, 7-22): ``Cs`` computed with ``SDS = 1.0`` but not
         less than 0.7 ``SDS``.  Checked here: ``T <= 0.5 s``, ``n_stories <= 5``,
@@ -489,7 +559,9 @@ def base_shear(
                                n_stories=n_stories, site_class=site_class,
                                risk_category=risk_category)
     Cs, bd = seismic_response_coefficient(sds=sds_cs, sd1=sd1, s1=s1, T=T_used, tl=tl, R=R,
-                                          Ie=Ie, edition=edition, spectrum=spectrum)
+                                          Ie=Ie, edition=edition, spectrum=spectrum,
+                                          site_class=site_class,
+                                          ts=sd1 / sds if sds > 0.0 else None)
     if max_sds_12_8_1_3:
         bd["SDS_12.8.1.3"] = sds_cs
     V = Cs * W

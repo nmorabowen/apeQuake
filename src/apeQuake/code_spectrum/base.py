@@ -134,8 +134,8 @@ class CodeSpectrumModel(ABC):
         """Inelastic design ordinates ``Sa Ie / (R phiP phiE)``.
 
         ASCE 7 uses ``R`` and ``Ie``; NEC-SE-DS uses ``R``, ``phiP``, ``phiE`` and
-        ``I`` (pass it as ``Ie``).  For NEC static design prefer
-        :meth:`NECSpectrum.reduced_sa`, which also drops the ascending branch.
+        ``I`` (pass it as ``Ie``).  :class:`NECSpectrum` overrides this to drop
+        the ascending branch.
         """
         vals = {n: _positive_factor(n, v) for n, v in
                 (("R", R), ("Ie", Ie), ("phi_p", phi_p), ("phi_e", phi_e))}

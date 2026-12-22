@@ -143,3 +143,15 @@ def test_summary_and_table():
     cs.add(_Asce())
     assert cs.summary().loc["TEST-ASCE", "SDS"] == 1.0
     assert list(_Asce().table().columns) == ["T", "Sa", "Sd"]
+
+
+@pytest.mark.parametrize("units, per_g", [("g", 1.0), ("m/s2", 9.80665), ("cm/s2", 980.665)])
+def test_record_spectrum_takes_units_from_the_record(units, per_g):
+    t = np.arange(2000) * 0.01
+    ag = 0.1 * np.sin(2 * np.pi * t)
+    out = []
+    for rec in (Record(x=ag, dt=0.01), Record(x=ag * per_g, dt=0.01, units=units)):
+        rec.code_spectrum.add("NEC-15", z=0.4, site_class="D")
+        rec.code_spectrum.compute([0.5, 1.0])
+        out.append(rec.code_spectrum.compute_record()["X"])
+    np.testing.assert_allclose(out[1], out[0])
