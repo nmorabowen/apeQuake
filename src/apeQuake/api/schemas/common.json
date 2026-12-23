@@ -423,6 +423,7 @@
             "near_boundary",
             "table19_differs",
             "zona_no_delimitada",
+            "region_assumed",
             "site_class_f",
             "z_override",
             "region_override",
