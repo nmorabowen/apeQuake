@@ -317,6 +317,8 @@
       
         
       
+        
+      
     
     
     
@@ -602,6 +604,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spectrum operations
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -619,6 +639,58 @@
 
       </a>
       
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-spectrum-from-its-ordinates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A spectrum from its ordinates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clause-citations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clause citations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plotting-without-a-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plotting without a record
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -632,6 +704,8 @@
   
     
     
+      
+        
       
         
       
@@ -702,6 +776,34 @@
     
   
     NEC-15
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../code-spectrum-nch433/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NCh433
   
 
     
@@ -878,6 +980,34 @@
     
   
     IG-EPN probabilistic hazard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../from-codespectra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Moving from codeSpectra
   
 
     
@@ -1382,6 +1512,47 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-spectrum-from-its-ordinates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A spectrum from its ordinates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clause-citations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clause citations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plotting-without-a-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plotting without a record
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1458,6 +1629,38 @@ from. <code>sd()</code> is the generic <code>Sa g (T/2π)²</code>. <code>NECSpe
 the plateau down to <code>T = 0</code>, like <code>reduced_sa</code>: NEC does not allow the ascending
 branch for the fundamental mode. Other operations keep it, so build the spectrum
 with <code>ascending_branch=False</code> before scaling or enveloping it for design.</p>
+<h2 id="a-spectrum-from-its-ordinates">A spectrum from its ordinates<a class="headerlink" href="#a-spectrum-from-its-ordinates" title="Permanent link">&para;</a></h2>
+<p><code>TabulatedSpectrum</code> turns the result of a site-specific study into a model, so it
+can use the operations above and the exports:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">apeQuake.code_spectrum</span><span class="w"> </span><span class="kn">import</span> <span class="n">TabulatedSpectrum</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">site</span> <span class="o">=</span> <span class="n">TabulatedSpectrum</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">sa</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Site study"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"g"</span><span class="p">)</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">site</span><span class="o">.</span><span class="n">floored_by</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="mf">0.80</span><span class="p">)</span>
+</span></code></pre></div>
+<p>It is linear between ordinates and holds the first one below the first period.
+Beyond the last period <code>Tn</code> it decays as <code>Tn / T</code>, and as <code>Tn TL / T²</code> past <code>tl</code> if
+given.</p>
+<h2 id="clause-citations">Clause citations<a class="headerlink" href="#clause-citations" title="Permanent link">&para;</a></h2>
+<p>Every model cites the clause, table or equation behind each parameter:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">clause_report</span><span class="p">())</span>            <span class="c1"># text</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">a</span><span class="o">.</span><span class="n">clause_report</span><span class="p">(</span><span class="n">markdown</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>      <span class="c1"># for a calculation package</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">a</span><span class="o">.</span><span class="n">clause_table</span><span class="p">()</span>                    <span class="c1"># DataFrame</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ASCE7-16
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>--------
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ss    1.5 g  Mapped MCE_R acceleration, short period  11.4.2
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Fa    1.2    Short-period site coefficient            11.4.4, Table 11.4-1
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>SDS   1.2 g  2/3 SMS                                  11.4.5, Eq. 11.4-3
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>...
+</span></code></pre></div>
+<p>Values you enter directly (<code>from_sds_sd1</code>, or <code>fa=</code> in <code>NECSpectrum</code>) read <code>given</code>
+instead of a clause. The report of a derived spectrum includes those it came from.</p>
+<h2 id="plotting-without-a-record">Plotting without a record<a class="headerlink" href="#plotting-without-a-record" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">apeQuake.code_spectrum</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_spectra</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">plot_spectra</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"ASCE 7-16"</span><span class="p">,</span> <span class="s2">"NEC"</span><span class="p">],</span> <span class="n">knees</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span></code></pre></div>
+<p>To compare with a record, use <code>rec.code_spectrum.plot()</code>.</p>
 
 
 

@@ -317,6 +317,8 @@
       
         
       
+        
+      
     
     
     
@@ -670,6 +672,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#look-up-a-town-by-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Look up a town by name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#where-the-map-and-tabla-19-disagree" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -771,6 +784,8 @@
       
         
       
+        
+      
     
     
     
@@ -828,6 +843,34 @@
     
   
     NEC-15
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../code-spectrum-nch433/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NCh433
   
 
     
@@ -1004,6 +1047,34 @@
     
   
     IG-EPN probabilistic hazard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../from-codespectra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Moving from codeSpectra
   
 
     
@@ -1588,6 +1659,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#look-up-a-town-by-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Look up a town by name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#where-the-map-and-tabla-19-disagree" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1738,10 +1820,25 @@ call. Treat those numbers as order-of-magnitude.</p>
 </span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">NECSpectrum</span><span class="p">(</span><span class="n">z</span><span class="o">=</span><span class="n">z</span><span class="o">.</span><span class="n">z</span><span class="p">,</span> <span class="n">site_class</span><span class="o">=</span><span class="s2">"D"</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">z</span><span class="o">.</span><span class="n">region</span><span class="p">)</span>
 </span></code></pre></div>
+<h3 id="look-up-a-town-by-name">Look up a town by name<a class="headerlink" href="#look-up-a-town-by-name" title="Permanent link">&para;</a></h3>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">apeQuake.nec</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_towns</span><span class="p">,</span> <span class="n">town</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">t</span> <span class="o">=</span> <span class="n">town</span><span class="p">(</span><span class="s2">"Guayaquil"</span><span class="p">)</span>                   <span class="c1"># ignores case and accents</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">t</span><span class="o">.</span><span class="n">z</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">zone</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">region</span>                   <span class="c1"># 0.40, 'V', 'costa'</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">NECSpectrum</span><span class="p">(</span><span class="n">z</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">z</span><span class="p">,</span> <span class="n">site_class</span><span class="o">=</span><span class="s2">"D"</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">region</span><span class="p">)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">town</span><span class="p">(</span><span class="s2">"Bolívar"</span><span class="p">,</span> <span class="n">province</span><span class="o">=</span><span class="s2">"Carchi"</span><span class="p">)</span>      <span class="c1"># the name alone raises: two towns, two Z</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">find_towns</span><span class="p">(</span><span class="s2">"san"</span><span class="p">,</span> <span class="n">contains</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>        <span class="c1"># every match</span>
+</span></code></pre></div>
+<p><code>town</code> raises <code>AmbiguousTownError</code> when several rows match, with the rows in
+<code>candidates</code>, and <code>TownNotFoundError</code> when none does. <code>region</code> comes from the
+province. It raises for Santo Domingo de los Tsáchilas and the "zona no delimitada",
+because §3.3.1 does not say which group they belong to. <code>zone_at</code> assigns both to
+the Costa (η = 1.80).</p>
 <h3 id="where-the-map-and-tabla-19-disagree">Where the map and Tabla 19 disagree<a class="headerlink" href="#where-the-map-and-tabla-19-disagree" title="Permanent link">&para;</a></h3>
 <p>NEC asks you to use Tabla 19 for the towns it lists, and the nearest listed
 town when the map is hard to read. The digitized map gives the same Z as
-Tabla 19 for <strong>91 %</strong> of the 544 listed towns we could locate, measured at each
+Tabla 19 for <strong>91 %</strong> of the 514 listed towns we could locate, measured at each
 parish's own coordinates. For <strong>98 %</strong>, the listed Z appears somewhere inside the
 parish. Nearly all the rest fall into two groups:</p>
 <ul>
