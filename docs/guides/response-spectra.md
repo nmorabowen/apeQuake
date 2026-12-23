@@ -91,6 +91,10 @@ rec.response_spectra.rotd(T, percentiles=(50, 84, 100))   # any percentiles
 rec.response_spectra.plot_rotd()                          # from the cached result
 ```
 
+`pair_spectrum(T, kind="maximum")` gives RotD100 without sampling the angle, and
+`kind="srss"` the SRSS of the two components. To scale records to a code spectrum,
+see [Scaling a set of records](scaling.md).
+
 `rotd` uses the same input and filter-pipeline convention as `compute`
 (`df=`, `use_filters=`). It is exact: the oscillator is linear, so rotating its
 response equals rotating the input record.

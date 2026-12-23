@@ -107,6 +107,7 @@ nav:
       - Intensity measures: guides/intensity-measures.md
       - NEC hazard curves: guides/nec-hazard.md
       - Design (Ie, SDC, ELF): guides/design.md
+      - Scaling a set of records: guides/scaling.md
       - Spectrum operations: guides/code-spectrum-operations.md
       - Code spectrum:
           - NEC-15: guides/code-spectrum-nec.md
@@ -133,3 +134,4 @@ nav:
       - JSON API: api/json-api.md
       - IG-EPN hazard: api/hazard.md
       - Design: api/design.md
+      - Record scaling: api/scaling.md
