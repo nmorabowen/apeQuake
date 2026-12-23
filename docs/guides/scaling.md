@@ -69,6 +69,55 @@ To check factors that you already have:
 rs.scale_nec(target, t=1.2, factors=[1.8, 2.1, 0.9])
 ```
 
+## Plot
+
+```python
+fit.plot()                       # units=, t_max=, log=, ax=
+```
+
+It draws the scaled pairs, their average, the target and, for ASCE 7-22, the 90 %
+limit. The period range of the code is shaded, and a marker shows where the average is
+lowest relative to the target.
+
+## Export to OpenSees and ETABS
+
+```python
+from apeQuake.scaling import to_etabs, to_opensees
+
+to_opensees(fit, "records", units="m/s2")                  # value files + records.tcl
+to_opensees(fit, "records", units="m/s2", style="python")  # value files + records.py
+to_etabs(fit, "records_etabs", units="g")
+```
+
+Each call writes one file per component and `factors.csv`, with the factor, time step,
+number of points, peaks and files of each pair.
+
+!!! warning "The values are already scaled"
+    Do not apply the factors again in the program. Only convert the units, e.g. 9.81
+    in a model in metres if you export in g.
+
+**OpenSees.** The script defines two `Path` series per pair and a list `pairs` with the
+name, both tags, the time step and the number of points:
+
+```tcl
+source records/records.tcl
+foreach p $pairs {
+    lassign $p name tagX tagY dt npts
+    # build the model, then:
+    pattern UniformExcitation 1 1 -accel $tagX
+    pattern UniformExcitation 2 2 -accel $tagY
+}
+```
+
+If the set does not meet the code, the script says so in its header.
+
+**ETABS and SAP2000.** Import each file with *Define > Functions > Time History > From
+File*: *Values at Equal Intervals of* the `dt [s]` in `factors.csv`, one point per line,
+and *Header Lines to Skip* as stated on the first line of the file.
+
+Use a new folder for each set. Exporting to a used one overwrites files of the same name
+and leaves the others.
+
 ## Before using the records
 
 - **The filters count.** The spectra and `scaled_records()` both use the pipeline of
