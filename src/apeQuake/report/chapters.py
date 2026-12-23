@@ -49,6 +49,10 @@ def notice_es(n: dict[str, Any]) -> str:
                 "norma adopta el valor de la tabla.")
     if code == "zona_no_delimitada":
         return "El sitio está en una zona no delimitada; se adopta la región Costa, $eta = 1.80$."
+    if code == "region_assumed":
+        return (f"La {NEC} (§3.3.1) no menciona la provincia de Santo Domingo de los Tsáchilas; "
+                f"por defecto se le asigna la región {REGION.get(p['region'], esc(p['region']))}, "
+                f"$eta = {f(p['eta'])}$, valor que el ingeniero responsable debe confirmar.")
     if code == "site_class_f":
         return (f"Perfil de suelo F: la {NEC} (§3.2) y el ASCE/SEI 7 (§11.4.7 y §21.1) exigen un "
                 "análisis de respuesta de sitio; el informe presenta solo la comparación en roca.")

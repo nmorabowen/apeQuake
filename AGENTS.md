@@ -45,11 +45,11 @@ python -m mkdocs build --strict    # must be clean before a PR that touches docs
 
 Traps:
 
-1. **CI runs pytest only.** `.github/workflows/tests.yml` runs it on PRs and on
-   push to `main`; ruff, mypy and the docs build are not gated.
+1. **CI runs pytest and the strict docs build.** `.github/workflows/tests.yml` runs
+   both on PRs and on push to `main`; ruff and mypy are not gated.
    `.github/workflows/docs.yml` deploys the site on push to `main` with
-   `mkdocs gh-deploy --force`, which is *not* strict, so a docs warning ships
-   silently. Run the strict build locally.
+   `mkdocs gh-deploy --force`, which is *not* strict and does not wait for the
+   tests workflow, so a red docs check on a PR must be fixed before merging.
 2. **obspy is a hard runtime dependency.** `from apeQuake import Record` works
    without it, but constructing a `Record` fails: `Record.__init__` attaches
    `Filter`, whose module imports obspy at the top.

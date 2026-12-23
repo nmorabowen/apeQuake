@@ -9,6 +9,7 @@ import pytest
 from apeQuake.code_spectrum.codes.nec import NECSpectrum
 from apeQuake.nec import ZONE_NAMES, NECZone, region_at, table19, zone_at
 from apeQuake.nec.zoning import _zone_map
+from apeQuake.report.chapters import notice_es
 
 # (lat, lon, Z per Tabla 19, region) for cities where the figure and the table agree
 CITIES = {
@@ -124,6 +125,18 @@ def test_zone_notices_carry_params():
     t19 = next(n for n in r.notices if n.code == "table19_differs")
     assert (t19.params["zTable"], t19.params["zMap"]) == (0.35, 0.30)
     assert r.to_dict()["notices"][0]["code"] in {"near_boundary", "table19_differs"}
+
+
+def test_assumed_region_is_flagged():
+    # NEC-SE-DS 3.3.1 does not name Santo Domingo de los Tsachilas.
+    r = zone_at(-0.2530, -79.1754)
+    n = next(n for n in r.notices if n.code == "region_assumed")
+    assert n.params == {"province": "SANTO DOMINGO DE LOS TSACHILAS", "region": "costa",
+                        "eta": 1.80}
+    assert n.text in r.warnings and "2.48" in n.text
+    assert "Santo Domingo" in notice_es(n.to_dict()) and "1.80" in notice_es(n.to_dict())
+    quito = zone_at(-0.2200, -78.5125)
+    assert all(n.code != "region_assumed" for n in quito.notices)
 
 
 def test_table19_names_free_of_pdf_font_glyphs():

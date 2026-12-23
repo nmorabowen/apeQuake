@@ -8,7 +8,8 @@ Codes
 -----
 zoning (``zone_at``):
     ``near_boundary`` {boundaryKm, zAcross}; ``table19_differs`` {town, canton,
-    distanceKm, zTable, zMap}; ``zona_no_delimitada`` {}.
+    distanceKm, zTable, zMap}; ``zona_no_delimitada`` {};
+    ``region_assumed`` {province, region, eta}.
 site assessment (``assess_site``):
     ``site_class_f`` {}; ``z_override`` {z, zMap}; ``region_override`` {region,
     regionMap}; ``igepn_note`` {message}; ``nec_city_far`` {city, distanceKm};
@@ -21,7 +22,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 CODES = (
-    "near_boundary", "table19_differs", "zona_no_delimitada",
+    "near_boundary", "table19_differs", "zona_no_delimitada", "region_assumed",
     "site_class_f", "z_override", "region_override", "igepn_note", "nec_city_far",
     "asce_unavailable", "asce716_trigger", "asce716_exception3",
 )

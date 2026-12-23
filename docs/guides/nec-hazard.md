@@ -137,7 +137,7 @@ find_towns("san", contains=True)        # every match
 `candidates`, and `TownNotFoundError` when none does. `region` comes from the
 province. It raises for Santo Domingo de los Tsáchilas and the "zona no delimitada",
 because §3.3.1 does not say which group they belong to. `zone_at` assigns both to
-the Costa (η = 1.80).
+the Costa (η = 1.80) and adds a notice asking you to confirm η.
 
 ### Where the map and Tabla 19 disagree
 

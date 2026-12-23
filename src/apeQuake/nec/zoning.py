@@ -171,7 +171,8 @@ def region_at(lat: float, lon: float) -> tuple[str, Region]:
     """Province containing the point and its NEC region (for eta).
 
     ``ZONA NO DELIMITADA`` (the three undelimited areas, all in the coastal lowlands)
-    is assigned to ``costa``.
+    is assigned to ``costa``.  So is Santo Domingo de los Tsachilas, which 3.3.1 does
+    not name; :func:`zone_at` adds a notice for both.
     """
     prov = _province_at(lat, lon)
     if prov is None:
@@ -245,6 +246,12 @@ def zone_at(lat: float, lon: float) -> NECZone:
     if province == "ZONA NO DELIMITADA":
         notes.append(Notice("zona_no_delimitada",
                             "Point is in a 'zona no delimitada'; region set to costa, confirm eta."))
+    elif province == "SANTO DOMINGO DE LOS TSACHILAS":
+        notes.append(Notice(
+            "region_assumed",
+            f"NEC-SE-DS 3.3.1 does not name {province}; region set to {region} "
+            f"(eta = {eta:.2f}), confirm eta (sierra: {ETA_BY_REGION['sierra']:.2f}).",
+            {"province": province, "region": region, "eta": eta}))
 
     return NECZone(lat, lon, z, ZONE_NAMES[round(z, 2)], province, region, eta,
                    bkm, zx, listed, src, tuple(n.text for n in notes), tuple(notes))
