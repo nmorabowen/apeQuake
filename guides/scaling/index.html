@@ -679,6 +679,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export-to-opensees-and-etabs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export to OpenSees and ETABS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#before-using-the-records" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1601,6 +1623,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export-to-opensees-and-etabs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export to OpenSees and ETABS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#before-using-the-records" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1720,6 +1764,42 @@ over the range. One common factor then raises the average just enough to comply.
 <p>To check factors that you already have:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">rs</span><span class="o">.</span><span class="n">scale_nec</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">factors</span><span class="o">=</span><span class="p">[</span><span class="mf">1.8</span><span class="p">,</span> <span class="mf">2.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">])</span>
 </span></code></pre></div>
+<h2 id="plot">Plot<a class="headerlink" href="#plot" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">fit</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>                       <span class="c1"># units=, t_max=, log=, ax=</span>
+</span></code></pre></div>
+<p>It draws the scaled pairs, their average, the target and, for ASCE 7-22, the 90 %
+limit. The period range of the code is shaded, and a marker shows where the average is
+lowest relative to the target.</p>
+<h2 id="export-to-opensees-and-etabs">Export to OpenSees and ETABS<a class="headerlink" href="#export-to-opensees-and-etabs" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">apeQuake.scaling</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_etabs</span><span class="p">,</span> <span class="n">to_opensees</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">to_opensees</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="s2">"records"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"m/s2"</span><span class="p">)</span>                  <span class="c1"># value files + records.tcl</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">to_opensees</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="s2">"records"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"m/s2"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"python"</span><span class="p">)</span>  <span class="c1"># value files + records.py</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">to_etabs</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="s2">"records_etabs"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"g"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Each call writes one file per component and <code>factors.csv</code>, with the factor, time step,
+number of points, peaks and files of each pair.</p>
+<div class="admonition warning">
+<p class="admonition-title">The values are already scaled</p>
+<p>Do not apply the factors again in the program. Only convert the units, e.g. 9.81
+in a model in metres if you export in g.</p>
+</div>
+<p><strong>OpenSees.</strong> The script defines two <code>Path</code> series per pair and a list <code>pairs</code> with the
+name, both tags, the time step and the number of points:</p>
+<div class="language-tcl highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">source</span><span class="w"> </span>records<span class="o">/</span>records.tcl
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">foreach</span><span class="w"> </span>p<span class="w"> </span><span class="nv">$pairs</span><span class="w"> </span><span class="k">{</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nb">lassign</span><span class="w"> </span><span class="nv">$p</span><span class="w"> </span>name<span class="w"> </span>tagX<span class="w"> </span>tagY<span class="w"> </span>dt<span class="w"> </span>npts
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="c"># build the model, then:</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nv">pattern</span><span class="w"> </span>UniformExcitation<span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span>accel<span class="w"> </span><span class="nv">$tagX</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="nv">pattern</span><span class="w"> </span>UniformExcitation<span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">-</span>accel<span class="w"> </span><span class="nv">$tagY</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">}</span>
+</span></code></pre></div>
+<p>If the set does not meet the code, the script says so in its header.</p>
+<p><strong>ETABS and SAP2000.</strong> Import each file with <em>Define &gt; Functions &gt; Time History &gt; From
+File</em>: <em>Values at Equal Intervals of</em> the <code>dt [s]</code> in <code>factors.csv</code>, one point per line,
+and <em>Header Lines to Skip</em> as stated on the first line of the file.</p>
+<p>Use a new folder for each set. Exporting to a used one overwrites files of the same name
+and leaves the others.</p>
 <h2 id="before-using-the-records">Before using the records<a class="headerlink" href="#before-using-the-records" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The filters count.</strong> The spectra and <code>scaled_records()</code> both use the pipeline of
