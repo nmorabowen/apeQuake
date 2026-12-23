@@ -14,6 +14,7 @@ and docstrings below are generated directly from the source.
 | [`ResponseSpectra`](response_spectra.md) | `rec.response_spectra` | Newmark SDOF Sd / Sv / Sa, RotD00/50/100 |
 | [`IntensityMeasures`](intensity_measures.md) | `rec.intensity_measures` | PGA / PGV / PGD, Arias intensity, significant duration, Husid |
 | [`PlotRecord`](plot_record.md) | `rec.plot_record` | Time-history plots & band-pass comparisons |
+| [`RecordSet`](scaling.md) | `apeQuake.scaling` | Scale a set of records to a target spectrum (ASCE 7-22, NEC) |
 | [`EcuadorHazard`](hazard.md) | `apeQuake.hazard` | IG-EPN seismic hazard of Ecuador: UHS, hazard curves, sources, catalogs |
 
 ```python

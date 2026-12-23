@@ -1030,6 +1030,56 @@ class ResponseSpectra:
         self.rotd_result = out
         return out
 
+    def pair_spectrum(
+        self,
+        periods: Sequence[float],
+        *,
+        kind: Literal["maximum", "srss"] = "maximum",
+        components: tuple[ComponentName, ComponentName] = ("X", "Y"),
+        df: pd.DataFrame | None = None,
+        use_filters: bool | None = None,
+        damping: float = 0.05,
+        parallel: bool = True,
+        chunk: int = 32,
+    ) -> np.ndarray:
+        """
+        One pseudo-acceleration spectrum for two horizontal components, in the
+        units of the record.
+
+        ``"maximum"`` is the maximum over every direction (RotD100): the largest
+        ``w^2 sqrt(u_1(t)^2 + u_2(t)^2)``, exact and faster than :meth:`rotd`,
+        which samples the angle.  ``"srss"`` is ``sqrt(Sa_1^2 + Sa_2^2)``, whose
+        peaks need not be simultaneous, so it is never lower.
+
+        ``df`` and ``use_filters`` follow :meth:`compute`.  Nothing is cached.
+        """
+        rec = self._record
+        if rec.dt is None:
+            raise ValueError("Record.dt is None; cannot compute response spectra.")
+        if kind not in ("maximum", "srss"):
+            raise ValueError(f"kind must be 'maximum' or 'srss', got {kind!r}.")
+        if len(components) != 2 or components[0] == components[1]:
+            raise ValueError(f"components must be two different components, got {components!r}.")
+        T = np.asarray(periods, dtype=float)
+        if T.ndim != 1 or T.size == 0 or np.any(T <= 0.0):
+            raise ValueError("periods must be a non-empty 1D sequence of values > 0.")
+        df_work = self._select_df(df, use_filters)
+        for c in components:
+            if c not in df_work.columns:
+                raise ValueError(f"Component '{c}' not found in the selected DataFrame.")
+        a1, a2 = (_acceleration(df_work, c) for c in components)
+
+        step = max(1, int(chunk))
+        sd = np.empty(T.size)
+        for i in range(0, T.size, step):
+            U1 = self._disp_histories(a1, T[i:i + step], damping, 0.5, 0.25, parallel)
+            U2 = self._disp_histories(a2, T[i:i + step], damping, 0.5, 0.25, parallel)
+            if kind == "maximum":
+                sd[i:i + step] = np.sqrt(np.max(U1**2 + U2**2, axis=1))
+            else:
+                sd[i:i + step] = np.sqrt(np.max(U1**2, axis=1) + np.max(U2**2, axis=1))
+        return (2.0 * np.pi / T) ** 2 * sd
+
     def plot_rotd(
         self,
         *,

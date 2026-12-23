@@ -32,6 +32,7 @@ single, transparent **`Record`** object and a set of composable processors:
 | Code spectra | `rec.code_spectrum` | ASCE 7-10 / 7-16 / 7-22 (incl. multi-period and 7-16 vertical), NEC-SE-DS, NCh433; export to ETABS / SAP2000 / OpenSees |
 | Plotting | `rec.plot_record` | Time histories & band-pass comparisons |
 | Seismic design | `apeQuake.design` | Importance factor, SDC, approximate period, ELF base shear and Fx / Vx (ASCE 7, NEC) |
+| Record scaling | `apeQuake.scaling` | Scale a set of pairs to a target spectrum and check it (ASCE 7-22 §16.2, NEC) |
 | Readers | `apeQuake.readers` | PEER AT2, RENAC, plain text; `Record.from_files` |
 | Seismic hazard (Ecuador) | `apeQuake.hazard` | IG-EPN UHS at any TR, hazard curves, sources, catalogs |
 
@@ -61,6 +62,8 @@ baseline time history is never mutated unless you ask.
   ETABS, SAP2000 and OpenSees.
 - **Seismic design** — importance factor, seismic design category, approximate
   period, ELF base shear with vertical distribution (ASCE 7-10 / 7-16 / 7-22, NEC).
+- **Record scaling** — factors for a set of horizontal pairs against a code or site
+  spectrum, with every condition of ASCE 7-22 §16.2 or NEC-SE-DS checked and cited.
 
 ## Installation
 
@@ -162,6 +165,7 @@ apeQuake/
 │   ├── response_spectra/     # Newmark Sd / Sv / Sa
 │   ├── intensity_measures/   # PGA/PGV/PGD, Arias, PD, duration, Husid
 │   ├── code_spectrum/        # ASCE 7 / NEC / NCh433 spectra, operations, export
+│   ├── scaling/              # record sets scaled to a target spectrum
 │   ├── design/               # Ie, SDC, ELF (ASCE 7, NEC)
 │   ├── nec/                  # NEC zoning, Tabla 19 towns, hazard curves
 │   ├── hazard/               # IG-EPN hazard of Ecuador
@@ -181,6 +185,7 @@ apeQuake/
 - [x] PEER `.AT2`, RENAC and text record readers; baseline correction
 - [x] ASCE 7 / NEC code spectra, multi-period and vertical; ETABS / SAP2000 / OpenSees export
 - [x] ELF base shear, seismic design category, importance factor (ASCE 7, NEC)
+- [x] Amplitude scaling of record sets (ASCE 7-22, NEC)
 - [ ] Batch processing utilities
 - [ ] PEER/NGA flatfile importer
 - [ ] PyPI package
