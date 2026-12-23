@@ -63,7 +63,8 @@ baseline time history is never mutated unless you ask.
 - **Seismic design** — importance factor, seismic design category, approximate
   period, ELF base shear with vertical distribution (ASCE 7-10 / 7-16 / 7-22, NEC).
 - **Record scaling** — factors for a set of horizontal pairs against a code or site
-  spectrum, with every condition of ASCE 7-22 §16.2 or NEC-SE-DS checked and cited.
+  spectrum, with every condition of ASCE 7-22 §16.2 or NEC-SE-DS checked and cited;
+  plot, and time histories for OpenSees and ETABS.
 
 ## Installation
 

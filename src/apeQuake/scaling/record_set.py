@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 from ..core.record import Record
-from ..core.units import conversion_factor
+from ..core.units import AccelUnit, conversion_factor, normalize_unit
 
 if TYPE_CHECKING:
     from ..code_spectrum.base import CodeSpectrumModel
@@ -64,6 +64,9 @@ class ScaledSet:
     spectra: np.ndarray = field(repr=False)
     notes: tuple[str, ...]
     _rules: tuple[tuple[str, str, str, str, bool | None], ...] = field(repr=False)
+    _model: CodeSpectrumModel = field(repr=False)
+    _kind: str = field(repr=False)          # spectrum of a pair: "maximum" or "srss"
+    _limit: float = field(repr=False)       # required mean / target
 
     @property
     def period_range(self) -> tuple[float, float]:
@@ -100,6 +103,72 @@ class ScaledSet:
         """
         misfit = np.std(np.log(self.spectra / self.target), axis=1)
         return pd.DataFrame({"record": self.names, "factor": self.factors, "misfit": misfit})
+
+    def plot(
+        self,
+        *,
+        units: AccelUnit = "g",
+        t_max: float | None = None,
+        log: bool = False,
+        title: str | None = None,
+        ax=None,
+        figsize: tuple[float, float] = (7.5, 5.0),
+        show: bool = True,
+    ):
+        """Scaled spectra, their average and the target; returns ``(fig, ax)``.
+
+        The period range of the code is shaded and the lowest ``mean / target`` in it
+        is marked.  ``t_max`` defaults to 1.25 times the upper end of the range;
+        ``log=True`` uses logarithmic axes.
+        """
+        import matplotlib.pyplot as plt
+
+        lo, hi = self.period_range
+        end = 1.25 * hi if t_max is None else float(t_max)
+        if end <= lo:
+            raise ValueError(f"t_max must be above the start of the period range, {lo:.3g} s")
+        k = conversion_factor("g", units)
+        units = normalize_unit(units)
+        inside = self.periods[self.periods <= end]
+        T = np.unique(np.concatenate([np.geomspace(min(0.05, lo / 2.0), end, 120), inside]))
+        sa = k * self.factors[:, None] * RecordSet(self.records).spectra(T, kind=self._kind)
+        target = k * self._model.sa(T)
+
+        if ax is None:
+            fig, ax = plt.subplots(figsize=figsize)
+        else:
+            fig = ax.figure
+        ax.axvspan(lo, min(hi, end), color="#257de0", alpha=0.07, lw=0,
+                   label=f"Period range, {lo:.3g} to {hi:.3g} s")
+        for i, row in enumerate(sa):
+            ax.plot(T, row, color="#b5b5b5", lw=0.9,
+                    label=f"Scaled pairs ({len(sa)})" if i == 0 else None)
+        ax.plot(T, target, color="#191919", lw=2.0, label=f"Target, {self._model.code}")
+        if self._limit != 1.0:
+            ax.plot(T, np.where((T >= lo) & (T <= hi), self._limit * target, np.nan),
+                    color="#191919", lw=1.2, ls="--", label=f"{self._limit:.0%} of the target")
+        ax.plot(T, sa.mean(axis=0), color="#257de0", lw=2.4, label="Average of the pairs")
+        j = int(self.ratio.argmin())
+        if self.periods[j] <= end:
+            ax.plot(self.periods[j], k * self.mean[j], "o", ms=8, color="#257de0", mec="white",
+                    mew=1.5, zorder=5, label=f"Lowest average / target: {self.ratio[j]:.2f}")
+        ax.set_xlabel("Period T [s]")
+        name = "maximum direction" if self._kind == "maximum" else "SRSS"
+        ax.set_ylabel(f"Sa, {name} [{units}]")
+        if log:
+            ax.set_xscale("log")
+            ax.set_yscale("log")
+            ax.set_xlim(T[0], end)
+        else:
+            ax.set_xlim(0.0, end)
+            ax.set_ylim(bottom=0.0)
+        ax.grid(True, alpha=0.3)
+        ax.legend(fontsize=9)
+        ax.set_title(title or f"{len(sa)} record pairs scaled to {self.code}")
+        fig.tight_layout()
+        if show:
+            plt.show()
+        return fig, ax
 
     def scaled_records(self) -> list[Record]:
         """New records with the scaled horizontal pair, in the units of each original.
@@ -223,7 +292,7 @@ class RecordSet:
              "mean ratio >= 1 (interpretation)", f"{ratio.mean():.3f}",
              bool(ratio.mean() >= 1.0 - _TOL)),
         )
-        return self._result("ASCE 7-22", target, T, tgt, sa, f, rules)
+        return self._result("ASCE 7-22", target, T, tgt, sa, f, rules, "maximum", 0.90)
 
     def scale_nec(
         self,
@@ -260,7 +329,7 @@ class RecordSet:
             ("Minimum of average / target", "6.2.2 f", ">= 1.00",
              f"{ratio.min():.3f} at T = {T[i]:.3g} s", bool(ratio.min() >= 1.0 - _TOL)),
         )
-        return self._result("NEC-SE-DS", target, T, tgt, sa, f, rules)
+        return self._result("NEC-SE-DS", target, T, tgt, sa, f, rules, "srss", 1.0)
 
     # ------------------------------------------------------------------ #
     def _fit(self, target: CodeSpectrumModel, lo: float, hi: float, kind: str,
@@ -288,13 +357,15 @@ class RecordSet:
         return T, tgt, sa, f, f @ sa / len(f) / tgt
 
     def _result(self, code: str, target: CodeSpectrumModel, T: np.ndarray, tgt: np.ndarray,
-                sa: np.ndarray, f: np.ndarray, rules: tuple) -> ScaledSet:
+                sa: np.ndarray, f: np.ndarray, rules: tuple, kind: str,
+                limit: float) -> ScaledSet:
         notes = list(target.notes())
         coarse = [n for n, r in zip(self.names, self.records) if r.dt > T[0] / 10.0]  # type: ignore[operator]
         if coarse:
             notes.append(f"Time step above a tenth of the shortest period ({T[0]:.3g} s), so the "
                          "spectrum is less accurate there: " + ", ".join(coarse))
-        return ScaledSet(code, self.records, self.names, f, T, tgt, sa, tuple(notes), rules)
+        return ScaledSet(code, self.records, self.names, f, T, tgt, sa, tuple(notes), rules,
+                         target, kind, limit)
 
 
 def _pair(rec: Record) -> tuple[str, str]:

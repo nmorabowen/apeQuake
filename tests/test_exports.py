@@ -17,6 +17,7 @@ import pytest
         ("apeQuake.code_spectrum.codes", "NCh433Spectrum"),
         ("apeQuake.nec", "town"),
         ("apeQuake.scaling", "RecordSet"),
+        ("apeQuake.scaling", "to_opensees"),
         ("apeQuake.core", "Record"),
         ("apeQuake.filters", "Filter"),
         ("apeQuake.spectrum", "Spectrum"),
