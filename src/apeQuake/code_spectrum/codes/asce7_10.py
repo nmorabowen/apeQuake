@@ -8,7 +8,7 @@ shape (Eqs. 11.4-5 to 11.4-7, Fig. 11.4-1) is inherited from
 from __future__ import annotations
 
 import math
-from typing import Any, Iterable
+from typing import Any, ClassVar, Iterable
 
 import numpy as np
 
@@ -84,6 +84,21 @@ class ASCE7_10Spectrum(AsceTwoPeriodSpectrum):
     """
 
     code = "ASCE7-10"
+    clauses: ClassVar[dict[str, tuple[str, str, str]]] = {
+        "Ss": ("g", "Mapped MCE_R acceleration, short period", "11.4.1"),
+        "S1": ("g", "Mapped MCE_R acceleration, 1 s", "11.4.1"),
+        "site_class": ("", "Site class", "11.4.2"),
+        "level": ("", "Design or MCE_R", "11.4.5, 11.4.6"),
+        "Fa": ("", "Short-period site coefficient", "11.4.3, Table 11.4-1"),
+        "Fv": ("", "Long-period site coefficient", "11.4.3, Table 11.4-2"),
+        "SMS": ("g", "Fa Ss", "11.4.3, Eq. 11.4-1"),
+        "SM1": ("g", "Fv S1", "11.4.3, Eq. 11.4-2"),
+        "SDS": ("g", "2/3 SMS", "11.4.4, Eq. 11.4-3"),
+        "SD1": ("g", "2/3 SM1", "11.4.4, Eq. 11.4-4"),
+        "T0": ("s", "0.2 SD1 / SDS", "11.4.5"),
+        "Ts": ("s", "SD1 / SDS", "11.4.5"),
+        "TL": ("s", "Long-period transition period", "11.4.5, Figs. 22-12 to 22-16"),
+    }
 
     def __init__(self, ss: float, s1: float, site_class: str, tl: float,
                  level: str = "design") -> None:
@@ -116,6 +131,7 @@ class ASCE7_10Spectrum(AsceTwoPeriodSpectrum):
         self.ss = self.s1 = self.site_class = self.fa = self.fv = None
         self.sms = 1.5 * self.sds
         self.sm1 = 1.5 * self.sd1
+        self._given = frozenset({"SMS", "SM1", "SDS", "SD1"})
         return self
 
     # ------------------------------------------------------------------ #

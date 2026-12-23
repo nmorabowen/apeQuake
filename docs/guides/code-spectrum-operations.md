@@ -35,3 +35,51 @@ from. `sd()` is the generic `Sa g (T/2π)²`. `NECSpectrum.reduced` always takes
 the plateau down to `T = 0`, like `reduced_sa`: NEC does not allow the ascending
 branch for the fundamental mode. Other operations keep it, so build the spectrum
 with `ascending_branch=False` before scaling or enveloping it for design.
+
+## A spectrum from its ordinates
+
+`TabulatedSpectrum` turns the result of a site-specific study into a model, so it
+can use the operations above and the exports:
+
+```python
+from apeQuake.code_spectrum import TabulatedSpectrum
+
+site = TabulatedSpectrum(T, sa, label="Site study", units="g")
+site.floored_by(a, 0.80)
+```
+
+It is linear between ordinates and holds the first one below the first period.
+Beyond the last period `Tn` it decays as `Tn / T`, and as `Tn TL / T²` past `tl` if
+given.
+
+## Clause citations
+
+Every model cites the clause, table or equation behind each parameter:
+
+```python
+print(a.clause_report())            # text
+a.clause_report(markdown=True)      # for a calculation package
+a.clause_table()                    # DataFrame
+```
+
+```text
+ASCE7-16
+--------
+ss    1.5 g  Mapped MCE_R acceleration, short period  11.4.2
+Fa    1.2    Short-period site coefficient            11.4.4, Table 11.4-1
+SDS   1.2 g  2/3 SMS                                  11.4.5, Eq. 11.4-3
+...
+```
+
+Values you enter directly (`from_sds_sd1`, or `fa=` in `NECSpectrum`) read `given`
+instead of a clause. The report of a derived spectrum includes those it came from.
+
+## Plotting without a record
+
+```python
+from apeQuake.code_spectrum import plot_spectra
+
+plot_spectra(a, n, labels=["ASCE 7-16", "NEC"], knees=True)
+```
+
+To compare with a record, use `rec.code_spectrum.plot()`.

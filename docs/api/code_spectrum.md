@@ -1,6 +1,6 @@
 # Code spectrum
 
-Building-code elastic design spectra (NEC-15, ASCE 7-10, 7-16, 7-22 two-period
+Building-code elastic design spectra (NEC-15, NCh433, ASCE 7-10, 7-16, 7-22 two-period
 and multi-period), their comparison with a record's response spectrum via
 `rec.code_spectrum`, and their export to ETABS, SAP2000 and OpenSees.
 
@@ -9,6 +9,12 @@ and multi-period), their comparison with a record's response spectrum via
 ::: apeQuake.code_spectrum.base.CodeSpectrumModel
 
 ::: apeQuake.code_spectrum.base.DerivedSpectrum
+
+::: apeQuake.code_spectrum.tabulated.TabulatedSpectrum
+
+::: apeQuake.code_spectrum.plotting.plot_spectra
+
+::: apeQuake.code_spectrum.codes.nch433.NCh433Spectrum
 
 ::: apeQuake.code_spectrum.codes.asce7_16.ASCE7_16VerticalSpectrum
 
@@ -34,4 +40,5 @@ and multi-period), their comparison with a record's response spectrum via
         - to_sap2000
         - to_opensees
         - to_csv
+        - to_json
         - sampled

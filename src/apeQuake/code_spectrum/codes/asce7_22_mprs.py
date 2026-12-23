@@ -29,7 +29,7 @@ Section 21.4 rules — a fallback, flagged in :meth:`parameters`:
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 
@@ -85,6 +85,19 @@ class ASCE7_22MultiPeriodSpectrum(CodeSpectrumModel):
     """
 
     code = "ASCE7-22-MPRS"
+    clauses: ClassVar[dict[str, tuple[str, str, str]]] = {
+        "SMS": ("g", "Site-adjusted MCE_R acceleration, short period", "11.4.3 (geodatabase) or 21.4, see SMS_SM1_source"),
+        "SM1": ("g", "Site-adjusted MCE_R acceleration, 1 s", "11.4.3 (geodatabase) or 21.4, see SMS_SM1_source"),
+        "SDS": ("g", "2/3 SMS", "11.4.4, Eq. 11.4-1"),
+        "SD1": ("g", "2/3 SM1", "11.4.4, Eq. 11.4-2"),
+        "site_class": ("", "Site class", "11.4.2, Table 20.2-1"),
+        "level": ("", "Design or MCE_R", "11.4.5.1, 11.4.6"),
+        "TL": ("s", "Long-period transition period", "11.4.5.1, Figs. 22-14 to 22-17"),
+        "SMS_SM1_source": ("", "Where SMS and SM1 come from", "11.4.3, 21.4"),
+        "basis": ("", "Spectrum procedure", "11.4.5.1"),
+        "n_ordinates": ("", "Number of MCE_R ordinates", "11.4.5.1 item 1"),
+        "standard_periods": ("", "Ordinates at the 22 code periods", "11.4.5.1 item 1"),
+    }
 
     def __init__(
         self,

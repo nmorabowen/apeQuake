@@ -5,6 +5,7 @@ from .hazard import (
     HazardDatabase,
     load_hazard_database,
 )
+from .towns import AmbiguousTownError, Town, TownNotFoundError, find_towns, town
 from .zoning import (
     ZONE_NAMES,
     ListedTown,
@@ -30,4 +31,9 @@ __all__ = [
     "table19",
     "zone_at",
     "zone_grid",
+    "AmbiguousTownError",
+    "Town",
+    "TownNotFoundError",
+    "find_towns",
+    "town",
 ]

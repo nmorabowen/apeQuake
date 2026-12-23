@@ -12,7 +12,7 @@ Source: *NEC-SE-DS, Peligro sismico y requisitos de diseno sismo resistente*
 """
 from __future__ import annotations
 
-from typing import Any, Iterable
+from typing import Any, ClassVar, Iterable
 
 import numpy as np
 
@@ -125,6 +125,19 @@ class NECSpectrum(CodeSpectrumModel):
     """
 
     code = "NEC-15"
+    clauses: ClassVar[dict[str, tuple[str, str, str]]] = {
+        "Z": ("g", "Zone factor", "3.1.1, Tabla 1"),
+        "eta": ("", "Spectral amplification", "3.3.1"),
+        "Fa": ("", "Short-period site coefficient", "3.2.2, Tabla 3"),
+        "Fd": ("", "Displacement site coefficient", "3.2.2, Tabla 4"),
+        "Fs": ("", "Non-linear soil coefficient", "3.2.2, Tabla 5"),
+        "r": ("", "Exponent of the descending branch", "3.3.1"),
+        "T0": ("s", "0.10 Fs Fd / Fa", "3.3.1"),
+        "Tc": ("s", "0.55 Fs Fd / Fa", "3.3.1"),
+        "TL": ("s", "2.4 Fd, at most 4 s for D and E", "3.3.1"),
+        "site_class": ("", "Soil profile", "3.2.1, Tabla 2"),
+        "region": ("", "Region that sets eta", "3.3.1"),
+    }
 
     def __init__(
         self,
@@ -144,6 +157,8 @@ class NECSpectrum(CodeSpectrumModel):
             raise ValueError(f"z must be a finite value > 0, got {z}")
         sc = _check_site_class(site_class)
 
+        self._given = frozenset(k for k, v in (("eta", eta), ("Fa", fa), ("Fd", fd), ("Fs", fs))
+                                if v is not None)
         reg = str(region).strip().lower()
         if eta is None:
             if reg not in ETA_BY_REGION:
@@ -264,7 +279,7 @@ class NECSpectrum(CodeSpectrumModel):
         k = self._scale * vals["Ie"] / (vals["R"] * vals["phi_p"] * vals["phi_e"])
         return DerivedSpectrum(label or f"{self.code} / R={vals['R']:g}",
                                lambda T: k * self._horizontal(T, ascending=False),
-                               (self,), vals)
+                               (self,), vals, notes=())
 
     def parameters(self) -> dict[str, Any]:
         return {
@@ -280,6 +295,13 @@ class NECSpectrum(CodeSpectrumModel):
             "site_class": self.site_class,
             "region": self.region,
         }
+
+    def notes(self) -> tuple[str, ...]:
+        if not self.ascending_branch:
+            return ()
+        note = ("Includes the NEC ascending branch (T < T0): not for the fundamental mode "
+                "or static analysis (use ascending_branch=False)")
+        return (note,)
 
     def knee_periods(self) -> tuple[float, ...]:
         return (self.t0, self.tc, self.tl)

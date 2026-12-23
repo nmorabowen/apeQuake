@@ -14,7 +14,7 @@ Section, table and equation numbers are those printed in ASCE/SEI 7-16:
 """
 from __future__ import annotations
 
-from typing import Any, Iterable
+from typing import Any, ClassVar, Iterable
 
 import numpy as np
 
@@ -299,6 +299,7 @@ class ASCE7_16Spectrum(AsceTwoPeriodSpectrum):
         self.exceptions = ()
         self.sds, self.sd1, self.tl = sds, sd1, tl
         self.sms, self.sm1 = 1.5 * sds, 1.5 * sd1
+        self._given = frozenset({"SMS", "SM1", "SDS", "SD1"})
         self._check_shape_inputs()
         return self
 
@@ -360,6 +361,23 @@ class ASCE7_16Spectrum(AsceTwoPeriodSpectrum):
         """
         return ASCE7_16VerticalSpectrum(self, ss=ss, site_class=site_class)
 
+    clauses: ClassVar[dict[str, tuple[str, str, str]]] = {
+        "ss": ("g", "Mapped MCE_R acceleration, short period", "11.4.2"),
+        "s1": ("g", "Mapped MCE_R acceleration, 1 s", "11.4.2"),
+        "site_class": ("", "Site class", "11.4.3"),
+        "level": ("", "Design or MCE_R", "11.4.6, 11.4.7"),
+        "Fa": ("", "Short-period site coefficient", "11.4.4, Table 11.4-1"),
+        "Fv": ("", "Long-period site coefficient", "11.4.4, Table 11.4-2"),
+        "SMS": ("g", "Fa Ss", "11.4.4, Eq. 11.4-1"),
+        "SM1": ("g", "Fv S1", "11.4.4, Eq. 11.4-2"),
+        "SDS": ("g", "2/3 SMS", "11.4.5, Eq. 11.4-3"),
+        "SD1": ("g", "2/3 SM1", "11.4.5, Eq. 11.4-4"),
+        "T0": ("s", "0.2 SD1 / SDS", "11.4.6"),
+        "Ts": ("s", "SD1 / SDS", "11.4.6"),
+        "TL": ("s", "Long-period transition period", "11.4.6, Figs. 22-14 to 22-17"),
+        "exception_applied": ("", "Exception to the site-specific study", "11.4.8"),
+    }
+
 
 #: Table 11.9-1 (ASCE/SEI 7-16 p. 87): Cv by mapped Ss, for site-class groups.
 CV_SS = (0.2, 0.3, 0.6, 1.0, 2.0)
@@ -402,6 +420,15 @@ class ASCE7_16VerticalSpectrum(CodeSpectrumModel):
     """
 
     code = "ASCE7-16-vertical"
+    clauses: ClassVar[dict[str, tuple[str, str, str]]] = {
+        "Cv": ("", "Vertical coefficient", "11.9.2, Table 11.9-1"),
+        "ss": ("g", "Mapped MCE_R acceleration, short period", "11.4.2"),
+        "site_class": ("", "Site class", "11.4.3"),
+        "SMS": ("g", "SMS of the horizontal spectrum", "11.4.4, Eq. 11.4-1"),
+        "level": ("", "Design or MCE_R", "11.9.2, 11.9.3"),
+        "Tv_max": ("s", "Longest vertical period covered", "11.9.2"),
+        "floor": ("", "Lower limit", "11.9.2"),
+    }
 
     def __init__(self, horizontal: "ASCE7_16Spectrum", *, ss: float | None = None,
                  site_class: str | None = None) -> None:
@@ -415,6 +442,7 @@ class ASCE7_16VerticalSpectrum(CodeSpectrumModel):
         self.site_class = str(sc).strip().upper()
         self.cv = vertical_coefficient(self.ss, self.site_class)
         self.sms = horizontal.sms
+        self._given = horizontal._given & {"SMS"}
         self._factor = 1.0 if self.level == "mcer" else 2.0 / 3.0   # 11.9.3
 
     def sa(self, T: float | Iterable[float]) -> np.ndarray:

@@ -170,7 +170,7 @@ class CodeSpectrum:
     ):
         """Write the model *label* to *path* for an analysis program.
 
-        ``format`` is ``"etabs"``, ``"sap2000"``, ``"opensees"`` or ``"csv"``;
+        ``format`` is ``"etabs"``, ``"sap2000"``, ``"opensees"``, ``"csv"`` or ``"json"``;
         ``kwargs`` go to the writer in :mod:`apeQuake.code_spectrum.export`
         (``periods``, ``t_max``, ``n``, ``units``; ``tag`` / ``style`` for
         OpenSees).  Returns the written path.
@@ -182,6 +182,7 @@ class CodeSpectrum:
             "sap2000": export.to_sap2000,
             "opensees": export.to_opensees,
             "csv": export.to_csv,
+            "json": export.to_json,
         }
         if format not in writers:
             raise ValueError(f"format must be one of {sorted(writers)}; got {format!r}")

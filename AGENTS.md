@@ -107,6 +107,9 @@ named on each item are the record of why.
 - [ ] **A code provision holds in every path that reaches the design value.** The
       7-16 spectrum applied 11.4.8 exception 2 and `design.asce7.base_shear` did
       not, up to 33 % low (`test_exception_2_matches_the_exception_2_spectrum`).
+- [ ] **Cite every parameter.** A `CodeSpectrumModel` maps each `parameters()` key to
+      its clause in `clauses`; add new models to `MODELS` in
+      `tests/test_code_spectrum_clauses.py` (`test_every_parameter_cites_a_clause`).
 - [ ] **No dead parameters.** A parameter that is accepted and documented must
       be read (`Spectrum.compare(combined=)` was not; removed in `9e9e416`).
 

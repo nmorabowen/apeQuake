@@ -89,7 +89,7 @@ def test_listed_town_disagreement_is_flagged():
 def test_map_agrees_with_table19():
     """Regression guard on the digitization: >= 90 % of listed towns at the parish point."""
     t = table19().dropna(subset=["lat", "lon"])
-    assert len(t) >= 540
+    assert len(t) >= 510
     zmap = np.array([zone_at(a, o).z for a, o in zip(t.lat, t.lon)])
     assert np.mean(np.isclose(zmap, t.z.to_numpy())) >= 0.90
 

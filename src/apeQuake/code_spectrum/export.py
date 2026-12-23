@@ -7,6 +7,7 @@ the output precision are written once: a duplicated abscissa is invalid for an
 OpenSees ``Path`` series and meaningless for ETABS / SAP2000.
 
 * :func:`to_csv` — ``T,Sa`` with a header row.
+* :func:`to_json` — ordinates, parameters and the clause of each parameter.
 * :func:`to_etabs` / :func:`to_sap2000` — a two-column ``period value`` text
   file for *Define > Functions > Response Spectrum > From File*.  The first
   line states how many header lines to skip; choose *Period vs Value* and set
@@ -18,6 +19,7 @@ OpenSees ``Path`` series and meaningless for ETABS / SAP2000.
 """
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -31,7 +33,7 @@ if TYPE_CHECKING:
 
     from .base import CodeSpectrumModel
 
-__all__ = ["sampled", "to_csv", "to_etabs", "to_opensees", "to_sap2000"]
+__all__ = ["sampled", "to_csv", "to_etabs", "to_json", "to_opensees", "to_sap2000"]
 
 #: Acceleration unit of the written ordinates (aliases such as ``"gal"`` accepted).
 SpectrumUnit = AccelUnit
@@ -66,15 +68,6 @@ def _title(model: CodeSpectrumModel) -> str:
     return f"{model.code} elastic spectrum, 5% damping" + (f" ({extras})" if extras else "")
 
 
-def _notes(model: CodeSpectrumModel) -> list[str]:
-    """Header warnings: NEC allows the T < T0 branch only for higher modes."""
-    if getattr(model, "ascending_branch", False):
-        note = ("Includes the NEC ascending branch (T < T0): not for the fundamental mode "
-                "or static analysis (use ascending_branch=False)")
-        return [note]
-    return []
-
-
 def _write(path: str | os.PathLike[str], lines: list[str]) -> Path:
     out = Path(path)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -94,6 +87,35 @@ def to_csv(
     units = normalize_unit(units)
     T, sa = sampled(model, periods, t_max=t_max, n=n, units=units)
     return _write(path, [f"T [s],Sa [{units}]"] + [f"{t:.6f},{s:.6f}" for t, s in zip(T, sa)])
+
+
+def to_json(
+    model: CodeSpectrumModel,
+    path: str | os.PathLike[str],
+    periods: Iterable[float] | None = None,
+    *,
+    t_max: float = 4.0,
+    n: int = 200,
+    units: SpectrumUnit = "g",
+) -> Path:
+    """Write the ordinates with the model's parameters, clauses and notes (strict JSON).
+
+    ``parameters`` is a list of ``{symbol, value, unit, description, clause}``.
+    ``Sa`` is ``null`` where the code gives no value (NaN).
+    """
+    units = normalize_unit(units)
+    T, sa = sampled(model, periods, t_max=t_max, n=n, units=units)
+    payload = {
+        "code": model.code,
+        "damping": 0.05,
+        "units": units,
+        "parameters": [r._asdict() for r in model.clause_table().itertuples(index=False)],
+        "notes": list(model.notes()),
+        "knee_periods": [float(k) for k in model.knee_periods()],
+        "T": [round(float(t), PRECISION) for t in T],
+        "Sa": [round(float(s), PRECISION) if np.isfinite(s) else None for s in sa],
+    }
+    return _write(path, [json.dumps(payload, indent=1, ensure_ascii=False, allow_nan=False)])
 
 
 def to_etabs(
@@ -119,7 +141,7 @@ def to_etabs(
         f"Units: period [s], acceleration [{units}]",
         ", ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}"
                   for k, v in params.items()),
-        *_notes(model),
+        *model.notes(),
         "Written by apeQuake",
     ]
     head = [f"Header lines to skip: {len(info) + 1}"] + info
@@ -166,7 +188,7 @@ def to_opensees(
     units = normalize_unit(units)
     T, sa = sampled(model, periods, t_max=t_max, n=n, units=units)
     head = [f"# {_title(model)}", f"# period [s] vs Sa [{units}]; written by apeQuake",
-            *(f"# {n}" for n in _notes(model))]
+            *(f"# {n}" for n in model.notes())]
     if style == "tcl":
         t_txt = " ".join(f"{t:.6f}" for t in T)
         s_txt = " ".join(f"{s:.6f}" for s in sa)

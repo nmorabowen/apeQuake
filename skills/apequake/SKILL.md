@@ -32,9 +32,9 @@ Tests: `python -m pytest -q` (≈455 tests). Docs: mkdocs under `docs/`.
 | Module | What it owns | Reference |
 |---|---|---|
 | `apeQuake.Record` (`core/`) | Multi-component records and their composites: `filter`, `spectrum`, `response_spectra`, `spectrogram`, `intensity_measures`, `plot_record`, `code_spectrum` | [records.md](references/records.md) |
-| `apeQuake.code_spectrum` | `NECSpectrum`, `ASCE7_10Spectrum`, `ASCE7_16Spectrum`, `ASCE7_22Spectrum`; registry `get_model_class` | [site-assessment.md](references/site-assessment.md) |
+| `apeQuake.code_spectrum` | `NECSpectrum`, `ASCE7_10Spectrum`, `ASCE7_16Spectrum`, `ASCE7_22Spectrum`, `NCh433Spectrum`, `TabulatedSpectrum`; `clause_report`, `plot_spectra`; registry `get_model_class` | [site-assessment.md](references/site-assessment.md) |
 | `apeQuake.hazard` | IG-EPN probabilistic hazard snapshot: `EcuadorHazard`, `HazardSite`, maps, `explore()` | [hazard-igepn.md](references/hazard-igepn.md) |
-| `apeQuake.nec` | Digitized NEC hazard curves (23 capitals) and **zoning**: `zone_at`, `region_at`, `table19` | [nec-zoning.md](references/nec-zoning.md) |
+| `apeQuake.nec` | Digitized NEC hazard curves (23 capitals) and **zoning**: `zone_at`, `region_at`, `table19`, `town` / `find_towns` (by name) | [nec-zoning.md](references/nec-zoning.md) |
 | `apeQuake.site_assessment` | `assess_site`: NEC vs ASCE 7-16 vs 7-22 (approx.) vs IG-EPN at a point | [site-assessment.md](references/site-assessment.md) |
 | `apeQuake.api` | `apeQuake/1` JSON API for ape-tools: `dispatch`, schemas | [json-api.md](references/json-api.md) |
 | `apeQuake.report` | Typst site report on `@local/ape-informes` | [report.md](references/report.md) |

@@ -28,3 +28,5 @@ and a cross-check against Tabla 19. See the [guide](../guides/nec-hazard.md#seis
 ::: apeQuake.nec.zoning.region_at
 
 ::: apeQuake.nec.zoning.table19
+
+::: apeQuake.nec.towns
